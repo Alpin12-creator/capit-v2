@@ -244,7 +244,7 @@
             100% { transform: scale(1); opacity: 1; }
         }
 
-        /* STYLING MENU 3: MESIN CAPIT */
+        /* STYLING MENU 3: MESIN CAPIT DESKTOP */
         .machine {
             width: 360px;
             height: 420px;
@@ -315,17 +315,117 @@
             touch-action: manipulation;
         }
 
+        /* PENYESUAIAN KHUSUS HANDPHONE (MOBILE MEDIA QUERY) */
         @media screen and (max-width: 600px) {
-            body { padding: 10px 10px 100px 10px; }
-            h1 { font-size: 1.1rem; margin: 5px 0; }
-            .machine { width: 100%; max-width: 340px; height: 350px; }
-            .prizes-area { height: 220px; }
-            .arcade-controls { width: 100%; max-width: 340px; gap: 10px; margin-top: 10px; }
-            .joystick-panel { padding: 10px; }
-            .joystick-base { width: 70px; height: 70px; }
-            .joystick-stick { width: 36px; height: 36px; }
-            .btn-action-drop { width: 70px; height: 70px; font-size: 0.75rem; }
-            .music-player-widget { max-width: 150px; padding: 4px 8px; }
+            body { 
+                padding: 10px 10px 90px 10px; 
+            }
+            h1 { 
+                font-size: 1.15rem; 
+                margin-bottom: 8px; 
+            }
+            .welcome-card {
+                padding: 25px 15px;
+            }
+            .welcome-title {
+                font-size: 1.4rem;
+            }
+            
+            /* Mengunci batas mesin di Mobile */
+            .machine { 
+                width: 100%; 
+                max-width: 350px; 
+                height: 380px; 
+                position: relative;
+                overflow: hidden !important; 
+            }
+
+            /* Priority Picking Bola Teratas untuk Mobile: Bola layer atas diperluas z-index & area sentuhnya */
+            .prizes-area {
+                display: flex;
+                flex-direction: column-reverse;
+            }
+
+            .gacha-ball {
+                z-index: calc(var(--ball-z, 1) + 10) !important;
+            }
+
+            /* Mengutamakan bola pada layer/tumpukan paling atas agar terambil pertama */
+            .gacha-ball[style*="bottom: 72px"],
+            .gacha-ball[style*="bottom: 70px"],
+            .gacha-ball[style*="bottom: 68px"],
+            .gacha-ball[style*="bottom: 40px"],
+            .gacha-ball[style*="bottom: 38px"] {
+                z-index: 80 !important;
+                transform: translateY(-2px);
+            }
+
+            /* Koreksi Posisi Bola Terangkat khusus Layar HP */
+            .gacha-ball.lifted {
+                margin-left: max(0px, min(calc(100% - 44px), 0px));
+                transform: translateY(12px) scale(0.95) !important;
+                z-index: 100 !important;
+            }
+
+            .arcade-controls { 
+                width: 100%; 
+                max-width: 350px; 
+                gap: 10px; 
+                margin-top: 10px; 
+            }
+            .joystick-panel { 
+                padding: 10px; 
+            }
+            .joystick-base { 
+                width: 75px; 
+                height: 75px; 
+            }
+            .joystick-stick { 
+                width: 32px; 
+                height: 32px; 
+            }
+            .btn-action-drop { 
+                width: 75px; 
+                height: 75px; 
+                font-size: 0.75rem; 
+            }
+            /* Tombol Floating di Mobile */
+            .btn-reset-balls {
+                top: 10px;
+                right: 10px;
+                padding: 6px 12px;
+                font-size: 0.75rem;
+            }
+            .btn-edit-toggle {
+                bottom: 10px;
+                right: 10px;
+                padding: 8px 14px;
+                font-size: 0.75rem;
+            }
+            /* Music Player Widget di Mobile */
+            .music-player-widget { 
+                bottom: 10px; 
+                left: 10px;
+                max-width: 180px; 
+                padding: 4px 8px; 
+                gap: 6px;
+            }
+            .music-disc {
+                width: 28px;
+                height: 28px;
+                font-size: 0.9rem;
+            }
+            .btn-play-pause {
+                width: 26px;
+                height: 26px;
+                font-size: 0.7rem;
+            }
+            .music-title {
+                font-size: 0.65rem;
+            }
+            .music-subtitle {
+                font-size: 0.55rem;
+            }
         }
 
         h1 {
@@ -468,7 +568,7 @@
 
         .analog-arrows {
             position: absolute; width: 100%;
-            display: flex; justify-content: space-between;
+            display: flex; justify-space-between;
             padding: 0 5px; color: rgba(255, 255, 255, 0.4);
             font-size: 0.65rem; pointer-events: none;
         }
@@ -881,7 +981,7 @@
                 { rarity: "SSR", color: "#ffb703", photo: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?q=80&w=600", text: "4. Momen pertama kali kita jalan bareng! ❤️ (SSR)" },
                 { rarity: "R", color: "#ff9a9e", photo: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?q=80&w=600", text: "5. Kejutan manis di hari spesial! 🎉" },
                 { rarity: "SR", color: "#a1c4fd", photo: "https://images.unsplash.com/photo-1494774157365-9e04c6720e47?q=80&w=600", text: "6. Momen berharga yang tak terlupakan 🌟" },
-                { rarity: "R", color: "#2ed573", photo: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=600", text: "7. Tatapan mata manis yang menenangkan 🌸" },
+                { rarity: "R", color: "#2ed573", photo: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=600", text: "7. Tatapan mata manis yang menenangan 🌸" },
                 { rarity: "R", color: "#eccc68", photo: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?q=80&w=600", text: "8. Hadiah kecil penuh kehangatan 🎁" },
                 { rarity: "SR", color: "#ff6b81", photo: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?q=80&w=600", text: "9. Percakapan malam yang hangat 🌙" },
                 { rarity: "R", color: "#70a1ff", photo: "https://images.unsplash.com/photo-1494774157365-9e04c6720e47?q=80&w=600", text: "10. Es krim favorit saat cuaca panas 🍦" },
@@ -1112,6 +1212,7 @@
                 ball.style.left = `${pos.left}px`;
                 ball.style.bottom = `${pos.bottom}px`;
                 ball.style.zIndex = pos.zIndex;
+                ball.style.setProperty('--ball-z', pos.zIndex);
                 ball.id = `ball-${index}`;
 
                 const inner = document.createElement('div');
@@ -1127,147 +1228,134 @@
             });
         }
 
-        /* PERUBAHAN UTAMA: CAPIT DITURUNKAN MANUAL TANPA PERGERAKAN OTOMATIS KEARAH BOLA */
         function dropClaw() {
-    if (isOperating) return;
-    
-    if (takenBalls.size >= currentConfig.items.length) {
-        alert("Semua bola sudah terambil! Silakan tekan tombol 'Reset Bola' di kanan atas.");
-        return;
-    }
-
-    if (currentConfig.items.length === 0) {
-        alert("Belum ada item di dalam mesin!");
-        return;
-    }
-
-    isOperating = true;
-    toggleControls(true);
-    craneAssembly.classList.remove('manual-move');
-    craneAssembly.classList.remove('swaying');
-
-    // 1. CARI BOLA YANG BERADA DI SEKITAR AREA CAPIT
-    let hitIndex = -1;
-    let isSideHit = false; // Flag jika menyenggol samping bola
-    let highestZ = -1;
-
-    currentConfig.items.forEach((item, index) => {
-        if (takenBalls.has(index)) return;
-
-        const pos = ballPositionsCache[index];
-        if (!pos) return;
-        
-        const ballCenterX = pos.left + 22;
-        const distance = Math.abs(clawX - ballCenterX);
-
-        // Hanya periksa bola yang berada di lapisan atas/lantai dasar
-        if (distance <= 28) {
-            if (pos.zIndex > highestZ) {
-                highestZ = pos.zIndex;
-                hitIndex = index;
-                // Jika jarak 13px - 28px, capit mengenai samping/pinggir bola (Gagal)
-                // Jika jarak <= 12px, capit pas di tengah bola (Berhasil)
-                isSideHit = distance > 12;
+            if (isOperating) return;
+            
+            if (takenBalls.size >= currentConfig.items.length) {
+                alert("Semua bola sudah terambil! Silakan tekan tombol 'Reset Bola' di kanan atas.");
+                return;
             }
-        }
-    });
 
-    const targetBall = (hitIndex !== -1) ? document.getElementById(`ball-${hitIndex}`) : null;
-    const fullFloorDepth = 275; // Kedalaman tali turun penuh sampai dasar mesin
+            if (currentConfig.items.length === 0) {
+                alert("Belum ada item di dalam mesin!");
+                return;
+            }
 
-    // GERAKAN 1: CAPIT DIBUKA & DITURUNKAN SAMPAI DASAR MESIN
-    craneAssembly.classList.add('open');
-    
-    setTimeout(() => {
-        // Tali turun sampai dasar bawah
-        rope.style.height = `${fullFloorDepth}px`;
+            isOperating = true;
+            toggleControls(true);
+            craneAssembly.classList.remove('manual-move');
+            craneAssembly.classList.remove('swaying');
 
-        setTimeout(() => {
-            // GERAKAN 2: CAPIT SAMPAI DI BAWAH & MENUTUP
-            craneAssembly.classList.remove('open');
-            craneAssembly.classList.add('grab');
+            let hitIndex = -1;
+            let isSideHit = false;
+            let highestZ = -1;
 
-            // JIKA MENGENAI SAMPING BOLA (BOLA TERDORONG / JATUH)
-            if (targetBall && isSideHit) {
-                const currentPos = ballPositionsCache[hitIndex];
+            currentConfig.items.forEach((item, index) => {
+                if (takenBalls.has(index)) return;
+
+                const pos = ballPositionsCache[index];
+                if (!pos) return;
                 
-                // Efek bola terdorong ke samping dan memantul ke lantai dasar
-                targetBall.classList.add('falling');
-                targetBall.style.left = `${clawX > (currentPos.left + 22) ? currentPos.left - 15 : currentPos.left + 15}px`;
-                targetBall.style.bottom = `4px`; // Jatuh ke lantai dasar
-                
-                setTimeout(() => {
-                    targetBall.classList.remove('falling');
-                }, 400);
+                const ballCenterX = pos.left + 22;
+                const distance = Math.abs(clawX - ballCenterX);
 
-                // Tarik capit kembali naik tanpa membawa bola
-                setTimeout(() => {
-                    rope.style.height = "30px";
-                    setTimeout(() => {
-                        craneAssembly.classList.remove('grab');
-                        document.getElementById('failModalText').innerText = currentConfig.pesanGagal || DEFAULT_CONFIG.pesanGagal;
-                        document.getElementById('failModal').style.display = "flex";
-                        isOperating = false;
-                        toggleControls(false);
-                    }, 1200);
-                }, 400);
+                if (distance <= 28) {
+                    if (pos.zIndex > highestZ) {
+                        highestZ = pos.zIndex;
+                        hitIndex = index;
+                        isSideHit = distance > 12;
+                    }
+                }
+            });
 
-            // JIKA MENGENAI PAS DI TENGAH BOLA (BERHASIL DICAPIT)
-            } else if (targetBall && !isSideHit) {
-                targetBall.classList.add('lifted');
-                targetBall.style.zIndex = "90";
-                targetBall.style.left = `${clawX - 22}px`;
-                targetBall.style.bottom = `${415 - fullFloorDepth - 20}px`;
+            const targetBall = (hitIndex !== -1) ? document.getElementById(`ball-${hitIndex}`) : null;
+            const fullFloorDepth = 275; 
+
+            craneAssembly.classList.add('open');
+            
+            setTimeout(() => {
+                rope.style.height = `${fullFloorDepth}px`;
 
                 setTimeout(() => {
-                    // Tarik tali & bawa bola naik
-                    rope.style.height = "30px";
-                    targetBall.style.bottom = `${415 - 30 - 44}px`;
+                    craneAssembly.classList.remove('open');
+                    craneAssembly.classList.add('grab');
 
-                    setTimeout(() => {
-                        // Geser ke tengah untuk klaim hadiah
-                        setClawPosition(160);
-                        triggerClawSway(-1);
-                        targetBall.style.left = "138px";
+                    if (targetBall && isSideHit) {
+                        const currentPos = ballPositionsCache[hitIndex];
+                        
+                        targetBall.classList.add('falling');
+                        targetBall.style.left = `${clawX > (currentPos.left + 22) ? currentPos.left - 15 : currentPos.left + 15}px`;
+                        targetBall.style.bottom = `4px`; 
                         
                         setTimeout(() => {
-                            takenBalls.add(hitIndex);
-                            const wonItem = currentConfig.items[hitIndex];
-                            document.getElementById('wonImage').src = wonItem.photo;
-                            document.getElementById('wonText').innerText = wonItem.text;
+                            targetBall.classList.remove('falling');
+                        }, 400);
 
-                            const badgeContainer = document.getElementById('rarityBadgeContainer');
-                            badgeContainer.innerHTML = `<span class="rarity-badge badge-${wonItem.rarity.toLowerCase()}">RARITY: ${wonItem.rarity}</span>`;
+                        setTimeout(() => {
+                            rope.style.height = "30px";
+                            setTimeout(() => {
+                                craneAssembly.classList.remove('grab');
+                                document.getElementById('failModalText').innerText = currentConfig.pesanGagal || DEFAULT_CONFIG.pesanGagal;
+                                document.getElementById('failModal').style.display = "flex";
+                                isOperating = false;
+                                toggleControls(false);
+                            }, 1200);
+                        }, 400);
 
-                            document.getElementById('resultModal').style.display = "flex";
+                    } else if (targetBall && !isSideHit) {
+                        targetBall.classList.add('lifted');
+                        targetBall.style.zIndex = "90";
+                        
+                        targetBall.style.left = `${clawX - 22}px`;
+                        targetBall.style.bottom = `${420 - fullFloorDepth - 34}px`;
 
-                            craneAssembly.classList.remove('grab');
-                            renderStackedBalls();
-                            isOperating = false;
-                            toggleControls(false);
-                        }, 1600);
+                        setTimeout(() => {
+                            rope.style.height = "30px";
+                            targetBall.style.bottom = `${420 - 30 - 34}px`;
 
-                    }, 1300);
-                }, 400);
+                            setTimeout(() => {
+                                setClawPosition(160);
+                                triggerClawSway(-1);
+                                targetBall.style.left = `${160 - 22}px`;
+                                
+                                setTimeout(() => {
+                                    takenBalls.add(hitIndex);
+                                    const wonItem = currentConfig.items[hitIndex];
+                                    document.getElementById('wonImage').src = wonItem.photo;
+                                    document.getElementById('wonText').innerText = wonItem.text;
 
-            // JIKA MELESET TOTAL (TIDAK KENA BOLA APAPUN)
-            } else {
-                setTimeout(() => {
-                    rope.style.height = "30px";
-                    setTimeout(() => {
-                        craneAssembly.classList.remove('grab');
-                        document.getElementById('failModalText').innerText = currentConfig.pesanGagal || DEFAULT_CONFIG.pesanGagal;
-                        document.getElementById('failModal').style.display = "flex";
-                        isOperating = false;
-                        toggleControls(false);
-                    }, 1200);
-                }, 400);
-            }
+                                    const badgeContainer = document.getElementById('rarityBadgeContainer');
+                                    badgeContainer.innerHTML = `<span class="rarity-badge badge-${wonItem.rarity.toLowerCase()}">RARITY: ${wonItem.rarity}</span>`;
 
-        }, 1200);
+                                    document.getElementById('resultModal').style.display = "flex";
 
-    }, 200);
-}
+                                    craneAssembly.classList.remove('grab');
+                                    renderStackedBalls();
+                                    isOperating = false;
+                                    toggleControls(false);
+                                }, 1600);
+
+                            }, 1300);
+                        }, 400);
+
+                    } else {
+                        setTimeout(() => {
+                            rope.style.height = "30px";
+                            setTimeout(() => {
+                                craneAssembly.classList.remove('grab');
+                                document.getElementById('failModalText').innerText = currentConfig.pesanGagal || DEFAULT_CONFIG.pesanGagal;
+                                document.getElementById('failModal').style.display = "flex";
+                                isOperating = false;
+                                toggleControls(false);
+                            }, 1200);
+                        }, 400);
+                    }
+
+                }, 1200);
+
+            }, 200);
+        }
+
         function toggleControls(disabled) {
             dropBtn.disabled = disabled;
             if (disabled) {
@@ -1548,5 +1636,71 @@
 
         window.onload = initApp;
     </script>
+  <style>
+  /* 1. Mengatur kontainer utama mesin capit */
+  .claw-machine-container {
+    position: relative;
+    width: 100%;
+    max-width: 500px; /* Tampilan Desktop/Windows */
+    margin: 0 auto;
+  }
+
+  /* 2. Presisi Posisi Capit dan Bola saat Tertangkap */
+  .claw-arm {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+  }
+
+  /* Bola yang sedang dicapit menempel tepat di ujung capit */
+  .claw-arm .ball-grabbed {
+    position: absolute;
+    bottom: -35px; /* Sesuaikan koordinat Y agar pas di tengah capit di HP & Windows */
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 11;
+  }
+
+  /* 3. Penataan Tumpukan Bola (Stacking Order) */
+  .balls-container {
+    display: flex;
+    flex-direction: column-reverse; /* Bola paling atas diambil/di-render paling pertama secara Visual */
+    position: relative;
+    z-index: 5;
+  }
+
+  /* Menentukan z-index bola berdasarkan urutan tumpukan */
+  .ball {
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  /* Bola paling atas di area penampung memiliki prioritas z-index tertinggi */
+  .ball:nth-child(1) { z-index: 4; }
+  .ball:nth-child(2) { z-index: 3; }
+  .ball:nth-child(3) { z-index: 2; }
+  .ball:nth-child(4) { z-index: 1; }
+
+  /* 4. Khusus Penyesuaian Responsif Layar HP (Mobile View) */
+  @media screen and (max-width: 768px) {
+    .claw-machine-container {
+      width: 100vw; /* Menyesuaikan ukuran layar HP secara dinamis */
+    }
+
+    /* Melakukan scaling koordinat bola di capit khusus HP tanpa mengganggu Windows */
+    .claw-arm .ball-grabbed {
+      bottom: -28px; /* Adjustment presisi visual khusus layar sentuh/HP */
+      transform: translateX(-50%) scale(0.9);
+    }
+    
+    /* Memastikan bola teratas berada di layer paling depan saat proses pencapitan/jatuh */
+    .ball.top-ball {
+      order: -1; 
+      z-index: 15 !important;
+    }
+  }
+</style>
 </body>
 </html>
