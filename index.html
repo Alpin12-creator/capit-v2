@@ -998,7 +998,7 @@
 
         const PRESET_SONGS = [
             { name: "-- Pilih Lagu Bawaan --", url: "" },
-            { name: "Lofi Relaxing Music (Instrumental)", url: "https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3" },
+            { name: "Teh Hijau", url: "https://ik.imagekit.io/f2fpyn8ad/TULUS%20-%20Teh%20Hijau%20(Official%20Lyric%20Video)%20(1).mp3" },
             { name: "Romantic Piano (Instrumental)", url: "https://cdn.pixabay.com/audio/2021/09/06/audio_8f4f09d850.mp3" }
         ];
 
@@ -1699,6 +1699,72 @@
     .ball.top-ball {
       order: -1; 
       z-index: 15 !important;
+    }
+  }
+</style>
+  <style>
+  /* Styling Default untuk Layar Windows / Desktop (Tidak akan berubah) */
+  .song-menu-container {
+    width: 100%;
+    max-width: 800px;
+    padding: 20px;
+    font-size: 16px;
+  }
+
+  .song-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    gap: 15px;
+  }
+
+  .song-thumbnail {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+  }
+
+  .song-title {
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  .song-artist {
+    font-size: 14px;
+  }
+
+  /* Khusus Tampilan Handphone (Maksimal Lebar Layar 768px) */
+  @media screen and (max-width: 768px) {
+    .song-menu-container {
+      max-width: 100%;
+      padding: 8px; /* Memperkecil padding kontainer */
+    }
+
+    .song-item {
+      padding: 6px 8px; /* Memperkecil area item lagu */
+      gap: 8px; /* Memperdekat jarak antar elemen */
+    }
+
+    .song-thumbnail {
+      width: 35px; /* Memperkecil gambar album/thumbnail */
+      height: 35px;
+      border-radius: 4px;
+    }
+
+    .song-title {
+      font-size: 12px; /* Memperkecil ukuran judul lagu */
+      line-height: 1.2;
+    }
+
+    .song-artist {
+      font-size: 10px; /* Memperkecil ukuran nama penyanyi */
+    }
+
+    /* Jika ada tombol play/icon di dalam menu */
+    .song-item button, 
+    .song-item .play-icon {
+      transform: scale(0.75); /* Memperkecil ukuran tombol/ikon 25% lebih kecil */
+      padding: 4px 8px;
     }
   }
 </style>
