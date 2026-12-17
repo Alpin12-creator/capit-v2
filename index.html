@@ -1,1 +1,2586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novel Writer Studio — Ruang Penulisan &amp; Dunia Fantasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Variabel tema terang & gelap agar kontras dan estetika terjaga */
+        :root {
+            --bg-main: #f7f4ed;
+            --bg-card: #ffffff;
+            --bg-subtle: #efeae0;
+            --text-main: #1e1b18;
+            --text-muted: #665e54;
+            --border-soft: #e2d9c8;
+            --accent: #92400e;
+        }
 
+        html.dark {
+            --bg-main: #141210;
+            --bg-card: #1e1b18;
+            --bg-subtle: #282420;
+            --text-main: #f3efe6;
+            --text-muted: #a89f91;
+            --border-soft: #36302a;
+            --accent: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .font-serif-novel {
+            font-family: 'Merriweather', Georgia, serif;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Animasi buka buku 3D di rak buku */
+        .book-3d-scene {
+            perspective: 1100px;
+        }
+
+        .book-3d-card {
+            transform-style: preserve-3d;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .book-3d-scene:hover .book-3d-card:not(.is-opening) {
+            transform: translateY(-6px) rotateY(-8deg);
+        }
+
+        .book-cover-flap {
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+            backface-visibility: hidden;
+        }
+
+        .book-3d-card.is-opening .book-cover-flap {
+            transform: rotateY(-138deg);
+        }
+
+        /* Pohon bercabang gaya Heart of Iron IV pada Kependudukan & Sejarah */
+        .hoi-tree-branch {
+            position: relative;
+            padding-left: 1.5rem;
+            border-left: 2px solid var(--border-soft);
+        }
+
+        .hoi-tree-node {
+            position: relative;
+        }
+
+        .hoi-tree-node::before {
+            content: '';
+            position: absolute;
+            left: -1.5rem;
+            top: 1.15rem;
+            width: 1.25rem;
+            height: 2px;
+            background-color: var(--border-soft);
+        }
+    </style>
+</head>
+<body>
+    <!-- ========================================================= -->
+    <!-- TAMPILAN 1: RAK BUKU (LIBRARY VIEW)                       -->
+    <!-- ========================================================= -->
+    <div id="library-view" class="min-h-screen flex flex-col">
+        <header class="border-b border-[var(--border-soft)] bg-[var(--bg-card)]/90 backdrop-blur sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-800 text-white flex items-center justify-center shadow-sm">
+                        <i class="fa-solid fa-feather-pointed text-base"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-serif-novel text-lg sm:text-xl font-bold leading-tight">Novel Writer Studio</h1>
+                        <p class="text-xs text-[var(--text-muted)]">Rak Buku Novel &amp; Ensiklopedia Dunia Fantasi</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="theme-toggle-lib" type="button" title="Ganti Tema Terang/Gelap" class="px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] hover:opacity-90 text-xs sm:text-sm font-medium">
+                        <i class="fa-solid fa-circle-half-stroke"></i>
+                    </button>
+                    <input id="import-book-file-input" type="file" accept=".json,application/json" class="hidden">
+                    <button id="import-book-btn" type="button" title="Import File Buku Novel (.json)" class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] hover:bg-amber-800 hover:text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span class="hidden sm:inline">Import Buku</span>
+                    </button>
+                    <button id="open-new-book-btn" type="button" class="px-4 py-2 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                        + Novel Baru
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-serif-novel text-2xl font-bold">Rak Buku Anda</h2>
+                    <p class="text-xs sm:text-sm text-[var(--text-muted)]">Klik sampul novel untuk membuka buku, atau klik ikon unduh untuk menyimpan seluruh isi novel beserta data dunianya.</p>
+                </div>
+                <div id="library-book-count" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-soft)] self-start sm:self-auto">
+                    0 Novel
+                </div>
+            </div>
+
+            <div id="bookshelf-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAMPILAN 2: RUANG KERJA NOVEL (WORKSPACE VIEW)             -->
+    <!-- ========================================================= -->
+    <div id="workspace-view" class="hidden min-h-screen flex">
+        <!-- Sidebar ikon ringkas, menempel penuh ke atas, bisa disembunyikan/dimunculkan -->
+        <aside id="workspace-sidebar" class="w-16 shrink-0 bg-[var(--bg-card)] border-r border-[var(--border-soft)] flex flex-col items-center justify-between py-2.5 sticky top-0 h-screen z-40 select-none">
+            <div class="flex flex-col items-center gap-1.5 w-full px-1.5 overflow-y-auto">
+                <button id="sidebar-close-btn" type="button" title="Sembunyikan Menu" class="w-11 h-11 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-main)] transition">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+
+                <div class="w-8 h-[1px] bg-[var(--border-soft)] my-0.5"></div>
+
+                <button type="button" data-tab-btn="manuscript" title="Isi Novel" class="ws-nav-btn w-11 h-11 rounded-xl flex items-center justify-center text-base transition">
+                    <i class="fa-solid fa-book-open"></i>
+                </button>
+                <button type="button" data-tab-btn="characters" title="Karakter &amp; Garis Waktu" class="ws-nav-btn w-11 h-11 rounded-xl flex items-center justify-center text-base transition">
+                    <i class="fa-solid fa-users"></i>
+                </button>
+                <button type="button" data-tab-btn="population" title="Kependudukan &amp; Pohon Keluarga" class="ws-nav-btn w-11 h-11 rounded-xl flex items-center justify-center text-base transition">
+                    <i class="fa-solid fa-sitemap"></i>
+                </button>
+                <button type="button" data-tab-btn="history" title="Pohon Sejarah &amp; Era" class="ws-nav-btn w-11 h-11 rounded-xl flex items-center justify-center text-base transition">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </button>
+                <button type="button" data-tab-btn="arc" title="Alur Novel" class="ws-nav-btn w-11 h-11 rounded-xl flex items-center justify-center text-base transition">
+                    <i class="fa-solid fa-route"></i>
+                </button>
+                <button type="button" data-tab-btn="magic" title="Sihir &amp; Skill" class="ws-nav-btn w-11 h-11 rounded-xl flex items-center justify-center text-base transition">
+                    <i class="fa-solid fa-wand-sparkles"></i>
+                </button>
+                <button type="button" data-tab-btn="weapons" title="Senjata &amp; Perlengkapan" class="ws-nav-btn w-11 h-11 rounded-xl flex items-center justify-center text-base transition">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </button>
+                <button type="button" data-tab-btn="items" title="Item &amp; Relik" class="ws-nav-btn w-11 h-11 rounded-xl flex items-center justify-center text-base transition">
+                    <i class="fa-solid fa-gem"></i>
+                </button>
+                <button type="button" data-tab-btn="atlas" title="Atlas Novel" class="ws-nav-btn w-11 h-11 rounded-xl flex items-center justify-center text-base transition">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                </button>
+                <button type="button" data-tab-btn="laws" title="Hukum Kerajaan" class="ws-nav-btn w-11 h-11 rounded-xl flex items-center justify-center text-base transition">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                </button>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5 w-full px-1.5 pt-1 border-t border-[var(--border-soft)]">
+                <button id="back-to-library-btn" type="button" title="Kembali ke Rak Buku" class="w-11 h-11 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-amber-800 transition">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Konten utama kanan -->
+        <div class="flex-1 min-w-0 flex flex-col">
+            <header class="h-[61px] border-b border-[var(--border-soft)] bg-[var(--bg-card)]/95 backdrop-blur px-3 sm:px-5 flex items-center justify-between gap-3 sticky top-0 z-30">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button id="sidebar-open-btn" type="button" title="Tampilkan Menu" class="w-9 h-9 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] hover:bg-amber-800 hover:text-white flex items-center justify-center shrink-0 transition">
+                        <i class="fa-solid fa-bars text-sm"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h1 id="ws-book-title" class="font-serif-novel text-sm sm:text-base font-bold truncate">Judul Novel</h1>
+                        <p id="ws-active-tab-label" class="text-[11px] text-[var(--text-muted)] truncate">Isi Novel</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="ws-save-indicator" class="hidden sm:inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-medium px-2.5 py-1 rounded-lg bg-emerald-500/10">
+                        <i class="fa-solid fa-check-circle"></i> Tersimpan
+                    </span>
+                    <button id="theme-toggle-ws" type="button" title="Ganti Tema" class="w-9 h-9 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-circle-half-stroke"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+                <!-- TAB 1: ISI NOVEL -->
+                <section id="tab-manuscript" class="ws-tab-panel space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-4 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h2 class="font-serif-novel font-bold text-base">Daftar Bab</h2>
+                                <button id="add-chapter-btn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold">
+                                    + Bab Baru
+                                </button>
+                            </div>
+                            <div id="chapter-list" class="space-y-1.5 max-h-[420px] overflow-y-auto pr-1"></div>
+                        </div>
+
+                        <div class="lg:col-span-8 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 sm:p-5 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border-soft)]">
+                                <input id="chapter-title-input" type="text" placeholder="Judul Bab..." class="flex-1 px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] font-serif-novel font-bold text-base">
+                                <div class="flex items-center gap-2">
+                                    <span id="word-count-label" class="text-xs text-[var(--text-muted)] px-2">0 kata</span>
+                                    <button id="delete-chapter-btn" type="button" class="px-3 py-2 rounded-xl border border-red-500/30 text-red-600 hover:bg-red-500/10 text-xs font-semibold">
+                                        Hapus Bab
+                                    </button>
+                                </div>
+                            </div>
+                            <textarea id="chapter-content-input" rows="16" placeholder="Tuliskan kisah bab Anda di sini..." class="w-full p-4 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] font-serif-novel text-sm sm:text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-700/30"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: KARAKTER & GARIS WAKTU -->
+                <section id="tab-characters" class="ws-tab-panel hidden space-y-5">
+                    <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-serif-novel text-xl font-bold">Karakter &amp; Garis Waktu Tahun</h2>
+                            <p class="text-xs text-[var(--text-muted)]">Geser tahun cerita untuk memantau usia, status sosial, tahun wafat, dan kemunculan karakter.</p>
+                        </div>
+                        <button id="open-char-modal-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs sm:text-sm font-semibold shrink-0">
+                            + Tambah Karakter
+                        </button>
+                    </div>
+
+                    <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 space-y-2">
+                        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
+                            <span>Tahun Cerita Aktif: <span id="current-story-year-label" class="font-mono-code text-amber-800 dark:text-amber-400">Tahun 100</span></span>
+                            <label class="inline-flex items-center gap-2 text-xs font-normal cursor-pointer">
+                                <input id="show-future-chars" type="checkbox" class="rounded">
+                                Tampilkan karakter masa depan
+                            </label>
+                        </div>
+                        <input id="story-year-slider" type="range" min="0" max="2000" value="100" class="w-full accent-amber-800">
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap gap-1.5" id="char-role-filters">
+                            <button type="button" data-role-filter="ALL" class="char-role-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-800 text-white">Semua</button>
+                            <button type="button" data-role-filter="Protagonis" class="char-role-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-subtle)]">Protagonis</button>
+                            <button type="button" data-role-filter="Antagonis" class="char-role-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-subtle)]">Antagonis</button>
+                            <button type="button" data-role-filter="Pendukung" class="char-role-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-subtle)]">Pendukung</button>
+                        </div>
+                        <input id="char-search-input" type="text" placeholder="Cari nama, kerajaan, status sosial..." class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] text-xs sm:text-sm w-full sm:w-64">
+                    </div>
+
+                    <div id="characters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- TAB 3: KEPENDUDUKAN & POHON KELUARGA (HEART OF IRON IV STYLE) -->
+                <section id="tab-population" class="ws-tab-panel hidden space-y-5">
+                    <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif-novel text-xl font-bold">Kependudukan &amp; Bagan Garis Kerajaan</h2>
+                            <p class="text-xs text-[var(--text-muted)]">Klik nama kerajaan untuk melihat pohon bercabang dari Raja ke Istri &amp; Anak-anak, serta blok terpisah untuk Keluarga Jelata.</p>
+                        </div>
+                        <select id="pop-social-filter" class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-xs sm:text-sm">
+                            <option value="ALL">Semua Status Sosial</option>
+                            <option value="Keluarga Kerajaan">Keluarga Kerajaan</option>
+                            <option value="Bangsawan">Bangsawan</option>
+                            <option value="Ksatria / Militer">Ksatria / Militer</option>
+                            <option value="Pedagang / Guild">Pedagang / Guild</option>
+                            <option value="Jelata / Rakyat">Jelata / Rakyat</option>
+                        </select>
+                    </div>
+
+                    <div id="pop-social-summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+                    <div id="population-kingdoms-list" class="space-y-4"></div>
+                </section>
+
+                <!-- TAB 4: POHON SEJARAH & ERA -->
+                <section id="tab-history" class="ws-tab-panel hidden space-y-5">
+                    <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif-novel text-xl font-bold">Pohon Sejarah &amp; Era Dunia</h2>
+                            <p class="text-xs text-[var(--text-muted)]">Catat peristiwa besar per era yang Anda tentukan sendiri.</p>
+                        </div>
+                        <button id="open-history-modal-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs sm:text-sm font-semibold">
+                            + Peristiwa Sejarah
+                        </button>
+                    </div>
+                    <div id="history-tree-container" class="space-y-4"></div>
+                </section>
+
+                <!-- TAB 5: ALUR NOVEL -->
+                <section id="tab-arc" class="ws-tab-panel hidden space-y-5">
+                    <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif-novel text-xl font-bold">Alur &amp; Babak Novel</h2>
+                            <p class="text-xs text-[var(--text-muted)]">Susun urutan babak dari awal hingga klimaks dan resolusi.</p>
+                        </div>
+                        <button id="open-arc-modal-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs sm:text-sm font-semibold">
+                            + Titik Alur
+                        </button>
+                    </div>
+                    <div id="arc-list-container" class="space-y-3"></div>
+                </section>
+
+                <!-- TAB 6: SIHIR & SKILL -->
+                <section id="tab-magic" class="ws-tab-panel hidden space-y-5">
+                    <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif-novel text-xl font-bold">Daftar Sihir &amp; Skill</h2>
+                            <p class="text-xs text-[var(--text-muted)]">Kategori terbagi menjadi Elemen (Api, Air, Tanah, Angin, Cahaya, Kegelapan) dan Fisik (Serangan, Pertahanan, Kecepatan).</p>
+                        </div>
+                        <button id="open-magic-modal-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs sm:text-sm font-semibold">
+                            + Sihir / Skill Baru
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <select id="magic-cat-filter" class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] text-xs sm:text-sm">
+                            <option value="ALL">Semua Kategori</option>
+                            <option value="Elemen">Elemen</option>
+                            <option value="Fisik">Fisik</option>
+                        </select>
+                        <input id="magic-search-input" type="text" placeholder="Cari nama sihir atau cabang..." class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] text-xs sm:text-sm">
+                    </div>
+
+                    <div id="magic-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- TAB 7: SENJATA -->
+                <section id="tab-weapons" class="ws-tab-panel hidden space-y-5">
+                    <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif-novel text-xl font-bold">Daftar Senjata &amp; Perlengkapan</h2>
+                            <p class="text-xs text-[var(--text-muted)]">Jenis &amp; kategori bebas diisi sendiri, peringkat Rate F sampai SSS+, lengkap dengan Pasif Item.</p>
+                        </div>
+                        <button id="open-weapon-modal-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs sm:text-sm font-semibold">
+                            + Senjata Baru
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <select id="weapon-rate-filter" class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] text-xs sm:text-sm">
+                            <option value="ALL">Semua Rate (F - SSS+)</option>
+                            <option value="F">F</option><option value="E">E</option><option value="D">D</option>
+                            <option value="C">C</option><option value="B">B</option><option value="A">A</option>
+                            <option value="S">S</option><option value="SS">SS</option><option value="SSS">SSS</option>
+                            <option value="SSS+">SSS+</option>
+                        </select>
+                        <input id="weapon-search-input" type="text" placeholder="Cari nama, jenis, kategori, atau pasif..." class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] text-xs sm:text-sm">
+                    </div>
+
+                    <div id="weapons-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- TAB 8: ITEM -->
+                <section id="tab-items" class="ws-tab-panel hidden space-y-5">
+                    <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif-novel text-xl font-bold">Daftar Item &amp; Artefak</h2>
+                            <p class="text-xs text-[var(--text-muted)]">Rate F sampai SSS+, kategori dan jenis bebas diisi sendiri, beserta Pasif Item.</p>
+                        </div>
+                        <button id="open-item-modal-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs sm:text-sm font-semibold">
+                            + Item Baru
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <select id="item-rate-filter" class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] text-xs sm:text-sm">
+                            <option value="ALL">Semua Rate (F - SSS+)</option>
+                            <option value="F">F</option><option value="E">E</option><option value="D">D</option>
+                            <option value="C">C</option><option value="B">B</option><option value="A">A</option>
+                            <option value="S">S</option><option value="SS">SS</option><option value="SSS">SSS</option>
+                            <option value="SSS+">SSS+</option>
+                        </select>
+                        <input id="item-search-input" type="text" placeholder="Cari nama, jenis, kategori, atau pasif..." class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] text-xs sm:text-sm">
+                    </div>
+
+                    <div id="items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- TAB 9: ATLAS NOVEL -->
+                <section id="tab-atlas" class="ws-tab-panel hidden space-y-5">
+                    <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif-novel text-xl font-bold">Atlas &amp; Penanda Wilayah</h2>
+                            <p class="text-xs text-[var(--text-muted)]">Klik pada peta untuk menambahkan penanda kota, benteng, reruntuhan, atau wilayah baru.</p>
+                        </div>
+                        <button id="clear-atlas-pins-btn" type="button" class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] text-xs font-semibold">
+                            Reset Penanda
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-8 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-3">
+                            <div id="atlas-map-canvas" class="relative w-full h-72 sm:h-96 rounded-xl overflow-hidden cursor-crosshair select-none" style="background: radial-gradient(circle at 25% 30%, #2d6a4f 0%, #1b4332 45%, #1d3557 100%);">
+                                <div id="atlas-pins-layer" class="absolute inset-0"></div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-4 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 space-y-3">
+                            <h3 class="font-serif-novel font-bold text-base">Daftar Lokasi</h3>
+                            <div id="atlas-pins-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 10: HUKUM DUNIA FANTASI (PER KERAJAAN SAAT DIKLIK) -->
+                <section id="tab-laws" class="ws-tab-panel hidden space-y-5">
+                    <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-serif-novel text-xl font-bold">Kodeks Hukum &amp; Dekrit Kerajaan</h2>
+                            <p class="text-xs text-[var(--text-muted)]">Klik nama kerajaan terlebih dahulu untuk memunculkan tabel hukum yang berlaku di kerajaan tersebut.</p>
+                        </div>
+                        <button id="open-law-modal-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs sm:text-sm font-semibold shrink-0">
+                            + Tambah Hukum
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <select id="law-category-filter" class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] text-xs sm:text-sm">
+                            <option value="ALL">Semua Kategori Hukum Fantasi</option>
+                            <option value="Hukum Sihir & Mana">Hukum Sihir &amp; Mana</option>
+                            <option value="Hukum Kerajaan & Tahta">Hukum Kerajaan &amp; Tahta</option>
+                            <option value="Hukum Makhluk & Ras">Hukum Makhluk &amp; Ras</option>
+                            <option value="Hukum Relik & Artefak">Hukum Relik &amp; Artefak</option>
+                            <option value="Hukum Perang & Sumpah">Hukum Perang &amp; Sumpah</option>
+                            <option value="Hukum Alam & Roh">Hukum Alam &amp; Roh</option>
+                        </select>
+                        <select id="law-status-filter" class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] text-xs sm:text-sm">
+                            <option value="ALL">Semua Status Berlaku</option>
+                            <option value="Berlaku Ketat">Berlaku Ketat</option>
+                            <option value="Dekrit Darurat">Dekrit Darurat</option>
+                            <option value="Hukum Kuno / Terlupakan">Hukum Kuno / Terlupakan</option>
+                            <option value="Dicabut / Dilanggar">Dicabut / Dilanggar</option>
+                        </select>
+                        <input id="law-search-input" type="text" placeholder="Cari kerajaan, pasal, hukum, sanksi..." class="px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] text-xs sm:text-sm">
+                    </div>
+
+                    <div id="laws-kingdoms-list" class="space-y-4"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL-MODAL FORM & KONFIRMASI                             -->
+    <!-- ========================================================= -->
+    <!-- Modal Novel Baru -->
+    <div id="new-book-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)] p-5 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif-novel text-lg font-bold">Buat Novel Baru</h3>
+                <button type="button" data-close-modal="new-book-modal" class="text-[var(--text-muted)] hover:text-[var(--text-main)]"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="new-book-form" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Judul Novel *</label>
+                    <input id="new-book-title" type="text" required placeholder="Contoh: Mahkota Abu & Pedang Cahaya" class="w-full px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Penulis</label>
+                    <input id="new-book-author" type="text" placeholder="Nama pena Anda" class="w-full px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Sinopsis Singkat</label>
+                    <textarea id="new-book-synopsis" rows="3" placeholder="Gambaran singkat dunia dan konflik utama..." class="w-full px-3.5 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="new-book-modal" class="px-4 py-2 rounded-xl border border-[var(--border-soft)] text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-800 text-white text-xs font-semibold">Simpan Novel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Karakter -->
+    <div id="char-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-lg rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)] p-5 space-y-4 shadow-xl my-8">
+            <div class="flex items-center justify-between">
+                <h3 id="char-modal-heading" class="font-serif-novel text-lg font-bold">Tambah Karakter</h3>
+                <button type="button" data-close-modal="char-modal" class="text-[var(--text-muted)]"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="char-form" class="space-y-3">
+                <input type="hidden" id="char-edit-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Nama Karakter *</label>
+                        <input id="char-name-input" type="text" required class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Peran</label>
+                        <select id="char-role-input" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                            <option value="Protagonis">Protagonis</option>
+                            <option value="Antagonis">Antagonis</option>
+                            <option value="Pendukung">Pendukung</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Tahun Lahir</label>
+                        <input id="char-birth-input" type="number" value="80" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Tahun Muncul</label>
+                        <input id="char-appear-input" type="number" value="100" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Kerajaan</label>
+                        <input id="char-kingdom-input" type="text" placeholder="Contoh: Kerajaan Clover" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Mati di Tahun (Kosongkan jika masih hidup)</label>
+                        <input id="char-death-year-input" type="number" placeholder="Contoh: 145" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Penyebab Kematian</label>
+                        <input id="char-death-cause-input" type="text" placeholder="Contoh: Gugur dalam duel / Racun bayangan" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Status Sosial</label>
+                        <select id="char-social-input" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                            <option value="Keluarga Kerajaan">Keluarga Kerajaan</option>
+                            <option value="Bangsawan">Bangsawan</option>
+                            <option value="Ksatria / Militer">Ksatria / Militer</option>
+                            <option value="Pedagang / Guild">Pedagang / Guild</option>
+                            <option value="Jelata / Rakyat">Jelata / Rakyat</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Posisi Kerajaan</label>
+                        <select id="char-royal-role-input" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                            <option value="">Bukan Keluarga Kerajaan</option>
+                            <option value="Raja">Raja</option>
+                            <option value="Istri / Pasangan">Istri / Pasangan</option>
+                            <option value="Anak">Anak</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Terkait / Orang Tua</label>
+                        <input id="char-parent-input" type="text" placeholder="Contoh: Raja Aldric" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Biografi / Catatan</label>
+                    <textarea id="char-bio-input" rows="3" placeholder="Latar belakang karakter..." class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="char-modal" class="px-4 py-2 rounded-xl border border-[var(--border-soft)] text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-800 text-white text-xs font-semibold">Simpan Karakter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Sejarah -->
+    <div id="history-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)] p-5 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif-novel text-lg font-bold">Tambah Peristiwa Sejarah</h3>
+                <button type="button" data-close-modal="history-modal" class="text-[var(--text-muted)]"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="history-form" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Era *</label>
+                        <input id="history-era-input" type="text" required placeholder="Contoh: Era Sumpah Pertama" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Tahun / Waktu</label>
+                        <input id="history-year-input" type="text" placeholder="Contoh: Tahun 1" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Judul Peristiwa *</label>
+                    <input id="history-title-input" type="text" required placeholder="Contoh: Terbentuknya Kodeks Mana" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Deskripsi</label>
+                    <textarea id="history-desc-input" rows="3" placeholder="Rincian peristiwa sejarah..." class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="history-modal" class="px-4 py-2 rounded-xl border border-[var(--border-soft)] text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-800 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Alur Novel -->
+    <div id="arc-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)] p-5 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif-novel text-lg font-bold">Tambah Titik Alur</h3>
+                <button type="button" data-close-modal="arc-modal" class="text-[var(--text-muted)]"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="arc-form" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Babak / Tahap</label>
+                    <input id="arc-stage-input" type="text" placeholder="Contoh: Babak I — Awal Perjalanan" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Judul Alur *</label>
+                    <input id="arc-title-input" type="text" required placeholder="Contoh: Pelarian dari Ibu Kota" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Ringkasan</label>
+                    <textarea id="arc-summary-input" rows="3" placeholder="Ringkasan kejadian pada titik alur ini..." class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="arc-modal" class="px-4 py-2 rounded-xl border border-[var(--border-soft)] text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-800 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Sihir & Skill -->
+    <div id="magic-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)] p-5 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between">
+                <h3 id="magic-modal-heading" class="font-serif-novel text-lg font-bold">Tambah Sihir / Skill</h3>
+                <button type="button" data-close-modal="magic-modal" class="text-[var(--text-muted)]"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="magic-form" class="space-y-3">
+                <input type="hidden" id="magic-edit-id">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Nama Sihir / Skill *</label>
+                    <input id="magic-name-input" type="text" required placeholder="Contoh: Api Matahari Terbit" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Kategori</label>
+                        <select id="magic-category-input" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                            <option value="Elemen">Elemen</option>
+                            <option value="Fisik">Fisik</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="magic-sub-label" class="block text-xs font-semibold mb-1">Jenis Elemen</label>
+                        <select id="magic-sub-input" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm"></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Deskripsi Efek</label>
+                    <textarea id="magic-desc-input" rows="3" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="magic-modal" class="px-4 py-2 rounded-xl border border-[var(--border-soft)] text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-800 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Senjata -->
+    <div id="weapon-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)] p-5 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between">
+                <h3 id="weapon-modal-heading" class="font-serif-novel text-lg font-bold">Tambah Senjata</h3>
+                <button type="button" data-close-modal="weapon-modal" class="text-[var(--text-muted)]"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="weapon-form" class="space-y-3">
+                <input type="hidden" id="weapon-edit-id">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Nama Senjata *</label>
+                    <input id="weapon-name-input" type="text" required class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Jenis (Bebas)</label>
+                        <input id="weapon-type-input" type="text" placeholder="Pedang, Panah, Armor..." class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Kategori (Bebas)</label>
+                        <input id="weapon-cat-input" type="text" placeholder="Relik, Suci..." class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Rate</label>
+                        <select id="weapon-rate-input" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                            <option value="F">F</option><option value="E">E</option><option value="D">D</option>
+                            <option value="C">C</option><option value="B">B</option><option value="A">A</option>
+                            <option value="S">S</option><option value="SS">SS</option><option value="SSS">SSS</option>
+                            <option value="SSS+">SSS+</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Pasif Item</label>
+                    <textarea id="weapon-passive-input" rows="2" placeholder="Efek pasif senjata..." class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="weapon-modal" class="px-4 py-2 rounded-xl border border-[var(--border-soft)] text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-800 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Item -->
+    <div id="item-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)] p-5 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between">
+                <h3 id="item-modal-heading" class="font-serif-novel text-lg font-bold">Tambah Item</h3>
+                <button type="button" data-close-modal="item-modal" class="text-[var(--text-muted)]"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="item-form" class="space-y-3">
+                <input type="hidden" id="item-edit-id">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Nama Item *</label>
+                    <input id="item-name-input" type="text" required class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Jenis (Bebas)</label>
+                        <input id="item-type-input" type="text" placeholder="Ramuan, Batu Mana..." class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Kategori (Bebas)</label>
+                        <input id="item-cat-input" type="text" placeholder="Konsumabel, Artefak..." class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Rate</label>
+                        <select id="item-rate-input" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                            <option value="F">F</option><option value="E">E</option><option value="D">D</option>
+                            <option value="C">C</option><option value="B">B</option><option value="A">A</option>
+                            <option value="S">S</option><option value="SS">SS</option><option value="SSS">SSS</option>
+                            <option value="SSS+">SSS+</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Pasif Item</label>
+                    <textarea id="item-passive-input" rows="2" placeholder="Efek pasif item..." class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="item-modal" class="px-4 py-2 rounded-xl border border-[var(--border-soft)] text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-800 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Hukum Dunia Fantasi -->
+    <div id="law-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-xl rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)] p-5 space-y-4 shadow-xl my-8">
+            <div class="flex items-center justify-between">
+                <h3 id="law-modal-heading" class="font-serif-novel text-lg font-bold">Catat Hukum Dunia Fantasi</h3>
+                <button type="button" data-close-modal="law-modal" class="text-[var(--text-muted)]"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="law-form" class="space-y-3">
+                <input type="hidden" id="law-edit-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Kerajaan *</label>
+                        <input id="law-kingdom-input" type="text" required placeholder="Contoh: Kerajaan Clover" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Pasal / Kode</label>
+                        <input id="law-code-input" type="text" placeholder="Contoh: Pasal I" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Nama Hukum / Maklumat *</label>
+                    <input id="law-name-input" type="text" required placeholder="Contoh: Larangan Sihir Jiwa &amp; Nekromansi" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Kategori Hukum Fantasi</label>
+                        <select id="law-category-input" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                            <option value="Hukum Sihir & Mana">Hukum Sihir &amp; Mana</option>
+                            <option value="Hukum Kerajaan & Tahta">Hukum Kerajaan &amp; Tahta</option>
+                            <option value="Hukum Makhluk & Ras">Hukum Makhluk &amp; Ras</option>
+                            <option value="Hukum Relik & Artefak">Hukum Relik &amp; Artefak</option>
+                            <option value="Hukum Perang & Sumpah">Hukum Perang &amp; Sumpah</option>
+                            <option value="Hukum Alam & Roh">Hukum Alam &amp; Roh</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Wilayah Berlaku</label>
+                        <input id="law-jurisdiction-input" type="text" placeholder="Contoh: Seluruh Kerajaan" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Status Berlaku</label>
+                        <select id="law-status-input" class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm">
+                            <option value="Berlaku Ketat">Berlaku Ketat</option>
+                            <option value="Dekrit Darurat">Dekrit Darurat</option>
+                            <option value="Hukum Kuno / Terlupakan">Hukum Kuno / Terlupakan</option>
+                            <option value="Dicabut / Dilanggar">Dicabut / Dilanggar</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Isi Aturan &amp; Larangan *</label>
+                    <textarea id="law-rule-input" rows="3" required placeholder="Tuliskan bunyi aturan atau larangan..." class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Sanksi / Konsekuensi</label>
+                    <textarea id="law-penalty-input" rows="2" placeholder="Contoh: Penyegelan inti mana atau pengasingan..." class="w-full px-3 py-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="law-modal" class="px-4 py-2 rounded-xl border border-[var(--border-soft)] text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-800 text-white text-xs font-semibold">Simpan Hukum</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dialog Konfirmasi Pengganti confirm() -->
+    <div id="confirm-dialog" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)] p-5 space-y-4 shadow-xl">
+            <h3 id="confirm-dialog-title" class="font-serif-novel text-base font-bold">Konfirmasi</h3>
+            <p id="confirm-dialog-message" class="text-xs sm:text-sm text-[var(--text-muted)]"></p>
+            <div class="flex justify-end gap-2">
+                <button id="confirm-dialog-cancel" type="button" class="px-4 py-2 rounded-xl border border-[var(--border-soft)] text-xs font-semibold">Batal</button>
+                <button id="confirm-dialog-ok" type="button" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-stone-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
+
+    <script>
+        const STORAGE_KEY = 'novel_writer_studio_v1';
+        let libraryData = { books: [], activeBookId: null };
+        let activeTab = 'manuscript';
+        let activeChapterId = null;
+        let charRoleFilter = 'ALL';
+        let isOpeningBookAnim = false;
+        const expandedKingdoms = {};
+        const expandedLawKingdoms = {};
+        let confirmResolver = null;
+
+        const TAB_LABELS = {
+            manuscript: 'Isi Novel',
+            characters: 'Karakter & Garis Waktu',
+            population: 'Kependudukan & Bagan Kerajaan',
+            history: 'Pohon Sejarah & Era',
+            arc: 'Alur Novel',
+            magic: 'Sihir & Skill',
+            weapons: 'Senjata & Perlengkapan',
+            items: 'Item & Artefak',
+            atlas: 'Atlas Novel',
+            laws: 'Hukum Kerajaan'
+        };
+
+        const MAGIC_SUBTYPES = {
+            Elemen: ['Api', 'Air', 'Tanah', 'Angin', 'Cahaya', 'Kegelapan'],
+            Fisik: ['Serangan', 'Pertahanan', 'Kecepatan']
+        };
+
+        function uid(prefix) {
+            return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            box.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2400);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function openDialog({ title, message, confirmText }) {
+            return new Promise((resolve) => {
+                confirmResolver = resolve;
+                document.getElementById('confirm-dialog-title').textContent = title || 'Konfirmasi';
+                document.getElementById('confirm-dialog-message').textContent = message || '';
+                document.getElementById('confirm-dialog-ok').textContent = confirmText || 'Lanjutkan';
+                openModal('confirm-dialog');
+            });
+        }
+
+        function createStarterBook() {
+            const ch1Id = uid('ch');
+            return {
+                id: uid('book'),
+                title: 'Mahkota Abu & Pedang Cahaya',
+                author: 'Penulis Fantasi',
+                synopsis: 'Di benua yang terbagi oleh sumpah mana kuno, pewaris tahta yang terbuang harus menyingkap rahasia kerajaan dan hukum terlarang.',
+                accentColor: '#92400e',
+                storyYear: 100,
+                chapters: [
+                    {
+                        id: ch1Id,
+                        title: 'Bab 1: Bayangan di Gerbang Timur',
+                        content: 'Angin malam berembus melewati menara batu Kerajaan Clover, membawa aroma abu dari perbatasan.\n\nDi balik jendela kamar kecilnya, Kaelen memeriksa ukiran rune pada bilah pedang warisan yang telah lama menyembunyikan kekuatannya.'
+                    }
+                ],
+                characters: [
+                    {
+                        id: uid('char'),
+                        name: 'Raja Aldric',
+                        role: 'Pendukung',
+                        birthYear: 55,
+                        appearYear: 95,
+                        kingdom: 'Kerajaan Clover',
+                        socialStatus: 'Keluarga Kerajaan',
+                        royalRole: 'Raja',
+                        parentName: '',
+                        deathYear: null,
+                        deathCause: '',
+                        bio: 'Penguasa Kerajaan Clover yang menjaga keseimbangan perjanjian antar-ras.'
+                    },
+                    {
+                        id: uid('char'),
+                        name: 'Ratu Seraphina',
+                        role: 'Pendukung',
+                        birthYear: 60,
+                        appearYear: 95,
+                        kingdom: 'Kerajaan Clover',
+                        socialStatus: 'Keluarga Kerajaan',
+                        royalRole: 'Istri / Pasangan',
+                        parentName: 'Raja Aldric',
+                        deathYear: null,
+                        deathCause: '',
+                        bio: 'Pemegang dekrit cahaya istana dan pendamping Raja Aldric.'
+                    },
+                    {
+                        id: uid('char'),
+                        name: 'Pangeran Kaelen',
+                        role: 'Protagonis',
+                        birthYear: 82,
+                        appearYear: 100,
+                        kingdom: 'Kerajaan Clover',
+                        socialStatus: 'Keluarga Kerajaan',
+                        royalRole: 'Anak',
+                        parentName: 'Raja Aldric',
+                        deathYear: null,
+                        deathCause: '',
+                        bio: 'Putra bungsu yang menelusuri kebenaran di balik hukum kuno kerajaan.'
+                    },
+                    {
+                        id: uid('char'),
+                        name: 'Mira',
+                        role: 'Pendukung',
+                        birthYear: 84,
+                        appearYear: 100,
+                        kingdom: 'Kerajaan Clover',
+                        socialStatus: 'Jelata / Rakyat',
+                        royalRole: '',
+                        parentName: '',
+                        deathYear: null,
+                        deathCause: '',
+                        bio: 'Perajin lentera dari distrik jelata yang membantu pelarian Kaelen.'
+                    }
+                ],
+                history: [
+                    {
+                        id: uid('hist'),
+                        era: 'Era Sumpah Pertama',
+                        year: 'Tahun 1',
+                        title: 'Terbentuknya Kodeks Mana',
+                        desc: 'Para tetua menyepakati batas penggunaan sihir kuno agar benua tidak hancur.'
+                    }
+                ],
+                arcs: [
+                    {
+                        id: uid('arc'),
+                        stage: 'Babak I — Awal Perjalanan',
+                        title: 'Pelarian dari Ibu Kota',
+                        summary: 'Kaelen meninggalkan istana setelah mengetahui dekrit rahasia dewan.'
+                    }
+                ],
+                magic: [
+                    {
+                        id: uid('mag'),
+                        name: 'Api Matahari Terbit',
+                        category: 'Elemen',
+                        subType: 'Api',
+                        desc: 'Memancarkan gelombang panas terfokus berinti emas.'
+                    },
+                    {
+                        id: uid('mag'),
+                        name: 'Langkah Kilat Angin',
+                        category: 'Fisik',
+                        subType: 'Kecepatan',
+                        desc: 'Meningkatkan akselerasi tubuh dalam jarak pendek secara eksplosif.'
+                    }
+                ],
+                weapons: [
+                    {
+                        id: uid('wpn'),
+                        name: 'Pedang Fajar Retak',
+                        type: 'Pedang',
+                        category: 'Relik Kerajaan',
+                        rate: 'SSS',
+                        passive: 'Menyerap sisa mana di sekitar bilah untuk memperkuat tebasan berikutnya.'
+                    }
+                ],
+                items: [
+                    {
+                        id: uid('itm'),
+                        name: 'Kristal Embun Abadi',
+                        type: 'Batu Mana',
+                        category: 'Artefak',
+                        rate: 'SS',
+                        passive: 'Memulihkan cadangan mana pemakainya secara perlahan saat berada di tempat teduh.'
+                    }
+                ],
+                laws: [
+                    {
+                        id: uid('law'),
+                        kingdom: 'Kerajaan Clover',
+                        code: 'Pasal I',
+                        name: 'Larangan Sihir Jiwa & Pembangkitan Mayat',
+                        category: 'Hukum Sihir & Mana',
+                        jurisdiction: 'Seluruh Wilayah Kerajaan Clover',
+                        rule: 'Dilarang keras menarik arwah dari alam baka atau memaksa jasad bertempur tanpa izin dewan agung.',
+                        penalty: 'Penyegelan inti mana dan pengasingan ke Lembah Abu.',
+                        status: 'Berlaku Ketat'
+                    },
+                    {
+                        id: uid('law'),
+                        kingdom: 'Kerajaan Clover',
+                        code: 'Pasal IV',
+                        name: 'Perjanjian Damai Ras & Suaka Hutan Kuno',
+                        category: 'Hukum Makhluk & Ras',
+                        jurisdiction: 'Perbatasan Hutan Roh',
+                        rule: 'Dilarang menebang pohon suci berusia ribuan tahun atau memburu penjaga mata air.',
+                        penalty: 'Pencabutan hak dagang dan denda kristal mana.',
+                        status: 'Berlaku Ketat'
+                    }
+                ],
+                atlas: {
+                    pins: [
+                        { id: uid('pin'), x: 38, y: 46, name: 'Ibu Kota Clover', note: 'Pusat pemerintahan dan menara mana.' }
+                    ]
+                }
+            };
+        }
+
+        function loadLibrary() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.books) && parsed.books.length > 0) {
+                        libraryData = parsed;
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal memuat penyimpanan lokal:', err);
+            }
+            const starter = createStarterBook();
+            libraryData = { books: [starter], activeBookId: null };
+            saveLibrary();
+        }
+
+        function saveLibrary() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(libraryData));
+                const ind = document.getElementById('ws-save-indicator');
+                if (ind) {
+                    ind.classList.remove('hidden');
+                    clearTimeout(saveLibrary._t);
+                    saveLibrary._t = setTimeout(() => ind.classList.add('hidden'), 1500);
+                }
+            } catch (err) {
+                console.warn('Gagal menyimpan data:', err);
+            }
+        }
+
+        function getActiveBook() {
+            return libraryData.books.find((b) => b.id === libraryData.activeBookId) || null;
+        }
+
+        function setTheme(dark) {
+            document.documentElement.classList.toggle('dark', Boolean(dark));
+            try {
+                localStorage.setItem('nws_theme_dark', dark ? '1' : '0');
+            } catch (_) {}
+        }
+
+        function initTheme() {
+            try {
+                const saved = localStorage.getItem('nws_theme_dark');
+                if (saved !== null) {
+                    setTheme(saved === '1');
+                    return;
+                }
+            } catch (_) {}
+            setTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        }
+
+        /* ========================================================= */
+        /* RAK BUKU, DOWNLOAD/IMPORT LENGKAP & ANIMASI BUKA BUKU 3D    */
+        /* ========================================================= */
+        function downloadBookJson(book) {
+            try {
+                const payload = {
+                    format: 'novel_writer_studio_book',
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    book: book
+                };
+                const jsonString = JSON.stringify(payload, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const safeTitle = (book.title || 'novel')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9-_]+/gi, '_')
+                    .replace(/^_+|_+$/g, '') || 'novel';
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${safeTitle}_backup.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast(`"${book.title}" berhasil diunduh.`);
+            } catch (err) {
+                console.warn('Gagal mengunduh buku:', err);
+                showToast('Gagal mengunduh file buku.');
+            }
+        }
+
+        function renderBookshelf() {
+            const grid = document.getElementById('bookshelf-grid');
+            const countBadge = document.getElementById('library-book-count');
+            if (!grid) return;
+
+            if (countBadge) {
+                countBadge.textContent = `${libraryData.books.length} Novel`;
+            }
+
+            grid.innerHTML = '';
+            libraryData.books.forEach((book) => {
+                const scene = document.createElement('div');
+                scene.className = 'book-3d-scene';
+
+                const card = document.createElement('div');
+                card.className = 'book-3d-card relative h-72 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] shadow-md overflow-hidden cursor-pointer flex flex-col justify-between p-5';
+
+                // Halaman dalam yang terlihat saat sampul terbuka
+                card.innerHTML = `
+                    <div class="relative z-0 h-full flex flex-col justify-between bg-[var(--bg-subtle)]/60 rounded-xl p-4 border border-[var(--border-soft)]">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">Membuka Buku...</p>
+                            <h3 class="font-serif-novel font-bold text-base mt-1">${escapeHtml(book.title)}</h3>
+                            <p class="text-xs text-[var(--text-muted)] mt-2 line-clamp-4">${escapeHtml(book.synopsis || 'Belum ada sinopsis.')}</p>
+                        </div>
+                        <div class="text-xs font-semibold text-amber-800 dark:text-amber-400">
+                            ${(book.chapters || []).length} Bab &bull; ${(book.characters || []).length} Karakter
+                        </div>
+                    </div>
+
+                    <div class="book-cover-flap absolute inset-0 z-10 rounded-2xl p-5 flex flex-col justify-between text-white shadow-lg" style="background: linear-gradient(135deg, ${escapeHtml(book.accentColor || '#92400e')} 0%, #291d14 100%);">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 backdrop-blur-sm">
+                                ${(book.chapters || []).length} Bab
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-download-book="${book.id}" title="Download Lengkap Buku (.json)" class="w-7 h-7 rounded-lg bg-black/25 hover:bg-emerald-600/90 flex items-center justify-center text-xs transition">
+                                    <i class="fa-solid fa-download"></i>
+                                </button>
+                                <button type="button" data-delete-book="${book.id}" title="Hapus Novel" class="w-7 h-7 rounded-lg bg-black/25 hover:bg-red-600/80 flex items-center justify-center text-xs transition">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="my-auto py-2">
+                            <div class="w-9 h-1 bg-amber-300/80 rounded-full mb-3"></div>
+                            <h3 class="font-serif-novel text-lg font-bold leading-snug">${escapeHtml(book.title)}</h3>
+                            <p class="text-xs text-white/80 mt-1">${escapeHtml(book.author || 'Penulis')}</p>
+                            <p class="text-xs text-white/70 mt-2 line-clamp-2">${escapeHtml(book.synopsis || '')}</p>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs text-amber-200 font-medium pt-2 border-t border-white/15">
+                            <span>Buka Buku</span>
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                    </div>
+                `;
+
+                const dlBtn = card.querySelector('[data-download-book]');
+                if (dlBtn) {
+                    dlBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        downloadBookJson(book);
+                    });
+                }
+
+                const delBtn = card.querySelector('[data-delete-book]');
+                if (delBtn) {
+                    delBtn.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        if (libraryData.books.length <= 1) {
+                            showToast('Minimal harus ada satu novel di rak.');
+                            return;
+                        }
+                        const ok = await openDialog({
+                            title: 'Hapus Novel?',
+                            message: `Hapus "${book.title}" beserta seluruh data dunianya?`,
+                            confirmText: 'Hapus'
+                        });
+                        if (!ok) return;
+                        libraryData.books = libraryData.books.filter((b) => b.id !== book.id);
+                        if (libraryData.activeBookId === book.id) {
+                            libraryData.activeBookId = null;
+                        }
+                        saveLibrary();
+                        renderBookshelf();
+                        showToast('Novel dihapus.');
+                    });
+                }
+
+                card.addEventListener('click', () => {
+                    if (isOpeningBookAnim) return;
+                    isOpeningBookAnim = true;
+                    card.classList.add('is-opening');
+                    setTimeout(() => {
+                        card.classList.remove('is-opening');
+                        isOpeningBookAnim = false;
+                        openBookWorkspace(book.id);
+                    }, 680);
+                });
+
+                scene.appendChild(card);
+                grid.appendChild(scene);
+            });
+        }
+
+        function openBookWorkspace(bookId) {
+            const book = libraryData.books.find((b) => b.id === bookId);
+            if (!book) return;
+            libraryData.activeBookId = book.id;
+            saveLibrary();
+
+            document.getElementById('library-view').classList.add('hidden');
+            document.getElementById('workspace-view').classList.remove('hidden');
+            document.getElementById('ws-book-title').textContent = book.title;
+
+            if (!Array.isArray(book.chapters) || book.chapters.length === 0) {
+                book.chapters = [{ id: uid('ch'), title: 'Bab 1', content: '' }];
+            }
+            activeChapterId = book.chapters[0].id;
+
+            const slider = document.getElementById('story-year-slider');
+            if (slider) slider.value = book.storyYear ?? 100;
+
+            switchTab(activeTab || 'manuscript');
+            renderAllWorkspaceTabs();
+        }
+
+        function switchTab(tabName) {
+            activeTab = tabName;
+            document.querySelectorAll('.ws-tab-panel').forEach((sec) => {
+                sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+            });
+
+            document.querySelectorAll('.ws-nav-btn').forEach((btn) => {
+                const isActive = btn.dataset.tabBtn === tabName;
+                btn.classList.toggle('bg-amber-800', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('text-[var(--text-muted)]', !isActive);
+            });
+
+            const lbl = document.getElementById('ws-active-tab-label');
+            if (lbl) lbl.textContent = TAB_LABELS[tabName] || tabName;
+
+            if (window.innerWidth < 768) {
+                setSidebarVisible(false);
+            }
+        }
+
+        function setSidebarVisible(visible) {
+            const sb = document.getElementById('workspace-sidebar');
+            if (!sb) return;
+            sb.classList.toggle('hidden', !visible);
+        }
+
+        function renderAllWorkspaceTabs() {
+            renderManuscript();
+            renderCharacters();
+            renderPopulation();
+            renderHistory();
+            renderArc();
+            renderMagic();
+            renderWeapons();
+            renderItems();
+            renderAtlas();
+            renderLawsTab();
+        }
+
+        /* ========================================================= */
+        /* TAB 1: ISI NOVEL                                          */
+        /* ========================================================= */
+        function renderManuscript() {
+            const book = getActiveBook();
+            const listEl = document.getElementById('chapter-list');
+            const titleInput = document.getElementById('chapter-title-input');
+            const contentInput = document.getElementById('chapter-content-input');
+            if (!book || !listEl) return;
+
+            if (!Array.isArray(book.chapters) || book.chapters.length === 0) {
+                book.chapters = [{ id: uid('ch'), title: 'Bab 1', content: '' }];
+            }
+            if (!book.chapters.some((c) => c.id === activeChapterId)) {
+                activeChapterId = book.chapters[0].id;
+            }
+
+            listEl.innerHTML = '';
+            book.chapters.forEach((ch, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const active = ch.id === activeChapterId;
+                btn.className = `w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition ${active ? 'bg-amber-800 text-white' : 'bg-[var(--bg-subtle)]/70 hover:bg-[var(--bg-subtle)]'}`;
+                btn.textContent = `${idx + 1}. ${ch.title || 'Tanpa Judul'}`;
+                btn.addEventListener('click', () => {
+                    activeChapterId = ch.id;
+                    renderManuscript();
+                });
+                listEl.appendChild(btn);
+            });
+
+            const current = book.chapters.find((c) => c.id === activeChapterId) || book.chapters[0];
+            if (titleInput) titleInput.value = current.title || '';
+            if (contentInput) contentInput.value = current.content || '';
+            updateWordCount(current.content || '');
+        }
+
+        function updateWordCount(text) {
+            const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
+            const el = document.getElementById('word-count-label');
+            if (el) el.textContent = `${words} kata`;
+        }
+
+        /* ========================================================= */
+        /* TAB 2 & 3: KARAKTER + KEPENDUDUKAN (POHON HEART OF IRON IV)*/
+        /* ========================================================= */
+        function renderCharacters() {
+            const book = getActiveBook();
+            const grid = document.getElementById('characters-grid');
+            if (!book || !grid) return;
+
+            const year = Number(document.getElementById('story-year-slider').value || book.storyYear || 100);
+            book.storyYear = year;
+            document.getElementById('current-story-year-label').textContent = `Tahun ${year}`;
+
+            const showFuture = document.getElementById('show-future-chars').checked;
+            const query = (document.getElementById('char-search-input').value || '').trim().toLowerCase();
+
+            const list = (book.characters || []).filter((ch) => {
+                const appear = Number(ch.appearYear ?? 0);
+                if (!showFuture && appear > year) return false;
+                if (charRoleFilter !== 'ALL' && ch.role !== charRoleFilter) return false;
+                if (query) {
+                    const hay = `${ch.name || ''} ${ch.kingdom || ''} ${ch.socialStatus || ''} ${ch.bio || ''}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            grid.innerHTML = '';
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-8 text-center text-xs sm:text-sm text-[var(--text-muted)]">Belum ada karakter yang sesuai.</div>`;
+                return;
+            }
+
+            list.forEach((ch) => {
+                const hasDeathYear = ch.deathYear !== null && ch.deathYear !== undefined && String(ch.deathYear).trim() !== '';
+                const deathYr = hasDeathYear ? Number(ch.deathYear) : null;
+                const isDeceasedAtYear = deathYr !== null && year >= deathYr;
+                const refYear = isDeceasedAtYear ? deathYr : year;
+                const age = Math.max(0, refYear - Number(ch.birthYear ?? refYear));
+                const statusText = isDeceasedAtYear
+                    ? `Wafat Tahun ${deathYr} &bull; Usia ${age} thn`
+                    : `Usia ${age} thn${deathYr !== null ? ` &bull; Wafat Thn ${deathYr}` : ''}`;
+
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 space-y-2.5 shadow-sm';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h3 class="font-serif-novel font-bold text-base">${escapeHtml(ch.name)}</h3>
+                            <p class="text-xs text-[var(--text-muted)]">${escapeHtml(ch.role || 'Pendukung')} &bull; ${statusText}</p>
+                        </div>
+                        <div class="flex gap-1">
+                            <button type="button" data-edit-char="${ch.id}" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-xs text-[var(--text-muted)]"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" data-del-char="${ch.id}" class="p-1.5 rounded-lg hover:bg-red-500/10 text-xs text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 text-[11px]">
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-800/15 text-amber-800 dark:text-amber-300 font-semibold">${escapeHtml(ch.socialStatus || 'Jelata / Rakyat')}</span>
+                        ${ch.kingdom ? `<span class="px-2.5 py-0.5 rounded-full bg-[var(--bg-subtle)] font-medium">${escapeHtml(ch.kingdom)}</span>` : ''}
+                        ${ch.royalRole ? `<span class="px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-300 font-semibold">${escapeHtml(ch.royalRole)}</span>` : ''}
+                        ${isDeceasedAtYear ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 font-semibold">Wafat</span>` : ''}
+                    </div>
+                    ${ch.deathCause ? `<p class="text-xs text-rose-700 dark:text-rose-300 bg-rose-500/10 rounded-xl px-3 py-1.5"><strong class="font-semibold">Penyebab Kematian:</strong> ${escapeHtml(ch.deathCause)}</p>` : ''}
+                    <p class="text-xs text-[var(--text-muted)] leading-relaxed">${escapeHtml(ch.bio || '')}</p>
+                `;
+
+                card.querySelector('[data-edit-char]').addEventListener('click', () => openCharModal(ch));
+                card.querySelector('[data-del-char]').addEventListener('click', async () => {
+                    const ok = await openDialog({ title: 'Hapus Karakter?', message: `Hapus karakter "${ch.name}"?`, confirmText: 'Hapus' });
+                    if (!ok) return;
+                    book.characters = book.characters.filter((item) => item.id !== ch.id);
+                    saveLibrary();
+                    renderCharacters();
+                    renderPopulation();
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        function openCharModal(ch = null) {
+            document.getElementById('char-modal-heading').textContent = ch ? 'Edit Karakter' : 'Tambah Karakter';
+            document.getElementById('char-edit-id').value = ch ? ch.id : '';
+            document.getElementById('char-name-input').value = ch ? (ch.name || '') : '';
+            document.getElementById('char-role-input').value = ch ? (ch.role || 'Protagonis') : 'Protagonis';
+            document.getElementById('char-birth-input').value = ch ? (ch.birthYear ?? 80) : 80;
+            document.getElementById('char-appear-input').value = ch ? (ch.appearYear ?? 100) : 100;
+            document.getElementById('char-kingdom-input').value = ch ? (ch.kingdom || '') : '';
+            document.getElementById('char-death-year-input').value = ch && ch.deathYear !== null && ch.deathYear !== undefined ? ch.deathYear : '';
+            document.getElementById('char-death-cause-input').value = ch ? (ch.deathCause || '') : '';
+            document.getElementById('char-social-input').value = ch ? (ch.socialStatus || 'Jelata / Rakyat') : 'Jelata / Rakyat';
+            document.getElementById('char-royal-role-input').value = ch ? (ch.royalRole || '') : '';
+            document.getElementById('char-parent-input').value = ch ? (ch.parentName || '') : '';
+            document.getElementById('char-bio-input').value = ch ? (ch.bio || '') : '';
+            openModal('char-modal');
+        }
+
+        function renderPopulation() {
+            const book = getActiveBook();
+            const summaryEl = document.getElementById('pop-social-summary');
+            const listEl = document.getElementById('population-kingdoms-list');
+            if (!book || !summaryEl || !listEl) return;
+
+            const socialFilter = document.getElementById('pop-social-filter').value;
+            const allChars = Array.isArray(book.characters) ? book.characters : [];
+
+            const statuses = ['Keluarga Kerajaan', 'Bangsawan', 'Ksatria / Militer', 'Pedagang / Guild', 'Jelata / Rakyat'];
+            summaryEl.innerHTML = statuses.map((st) => {
+                const cnt = allChars.filter((c) => (c.socialStatus || 'Jelata / Rakyat') === st).length;
+                return `
+                    <div class="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-3">
+                        <p class="text-[11px] text-[var(--text-muted)] truncate">${escapeHtml(st)}</p>
+                        <p class="text-lg font-bold font-mono-code mt-0.5">${cnt}</p>
+                    </div>
+                `;
+            }).join('');
+
+            const filteredChars = allChars.filter((c) => {
+                if (socialFilter !== 'ALL' && (c.socialStatus || 'Jelata / Rakyat') !== socialFilter) return false;
+                return true;
+            });
+
+            const kingdomsMap = {};
+            filteredChars.forEach((ch) => {
+                const k = (ch.kingdom || '').trim() || 'Wilayah Tanpa Nama';
+                if (!kingdomsMap[k]) kingdomsMap[k] = [];
+                kingdomsMap[k].push(ch);
+            });
+
+            const kNames = Object.keys(kingdomsMap);
+            if (kNames.length === 0) {
+                listEl.innerHTML = `<div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-8 text-center text-xs sm:text-sm text-[var(--text-muted)]">Belum ada data kependudukan sesuai filter.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            kNames.forEach((kName) => {
+                const residents = kingdomsMap[kName];
+                const isOpen = Boolean(expandedKingdoms[kName]);
+
+                // Pisahkan keluarga kerajaan (Raja -> Istri/Pasangan & Anak-anak) dengan warga/jelata
+                const royals = residents.filter((r) => r.royalRole === 'Raja' || r.royalRole === 'Istri / Pasangan' || r.royalRole === 'Anak' || r.socialStatus === 'Keluarga Kerajaan');
+                const commoners = residents.filter((r) => !royals.includes(r));
+
+                const kings = royals.filter((r) => r.royalRole === 'Raja');
+                const otherRoyals = royals.filter((r) => r.royalRole !== 'Raja');
+                const spouses = otherRoyals.filter((r) => r.royalRole === 'Istri / Pasangan');
+                const children = otherRoyals.filter((r) => r.royalRole === 'Anak' || (!r.royalRole));
+
+                const renderPersonChip = (person, badgeLabel) => `
+                    <div class="hoi-tree-node rounded-xl border border-[var(--border-soft)] bg-[var(--bg-card)] px-3.5 py-2.5 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-serif-novel font-bold text-xs sm:text-sm">${escapeHtml(person.name)}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-800/15 text-amber-800 dark:text-amber-300 font-semibold">${escapeHtml(badgeLabel)}</span>
+                        </div>
+                        <p class="text-[11px] text-[var(--text-muted)] mt-0.5">${escapeHtml(person.socialStatus || 'Jelata / Rakyat')}${person.parentName ? ` &bull; Terkait: ${escapeHtml(person.parentName)}` : ''}</p>
+                    </div>
+                `;
+
+                const royalTreeHtml = `
+                    <div class="space-y-3">
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400">
+                            Garis Takhta &amp; Keluarga Kerajaan
+                        </div>
+                        ${kings.length > 0 ? kings.map((king) => `
+                            <div class="space-y-2">
+                                ${renderPersonChip(king, 'Raja / Penguasa')}
+                                <div class="hoi-tree-branch space-y-2 ml-3">
+                                    ${spouses.map((sp) => renderPersonChip(sp, 'Istri / Pasangan')).join('')}
+                                    ${children.map((ch) => renderPersonChip(ch, 'Anak')).join('')}
+                                </div>
+                            </div>
+                        `).join('') : `
+                            <div class="space-y-2">
+                                <div class="rounded-xl border border-dashed border-[var(--border-soft)] px-3.5 py-2 text-xs text-[var(--text-muted)]">
+                                    Belum ada karakter berposisi <strong>Raja</strong> di kerajaan ini.
+                                </div>
+                                ${otherRoyals.length > 0 ? `<div class="hoi-tree-branch space-y-2 ml-3">${otherRoyals.map((r) => renderPersonChip(r, r.royalRole || 'Keluarga Kerajaan')).join('')}</div>` : ''}
+                            </div>
+                        `}
+                    </div>
+                `;
+
+                const commonersHtml = `
+                    <div class="mt-6 pt-5 border-t-2 border-dashed border-[var(--border-soft)] space-y-2.5">
+                        <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                            Keluarga Jelata &amp; Warga Kerajaan (${commoners.length})
+                        </div>
+                        ${commoners.length > 0 ? `
+                            <div class="hoi-tree-branch space-y-2 ml-2">
+                                ${commoners.map((c) => renderPersonChip(c, c.socialStatus || 'Jelata / Rakyat')).join('')}
+                            </div>
+                        ` : `<p class="text-xs text-[var(--text-muted)]">Tidak ada warga jelata pada filter saat ini.</p>`}
+                    </div>
+                `;
+
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] overflow-hidden shadow-sm';
+                card.innerHTML = `
+                    <button type="button" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-subtle)]/40 transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-amber-800/15 text-amber-800 dark:text-amber-300 flex items-center justify-center">
+                                <i class="fa-solid fa-crown"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-serif-novel font-bold text-base sm:text-lg">${escapeHtml(kName)}</h3>
+                                <p class="text-xs text-[var(--text-muted)]">${residents.length} Penduduk &bull; Klik untuk ${isOpen ? 'menutup' : 'membuka'} bagan pohon</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-${isOpen ? 'up' : 'down'} text-xs text-[var(--text-muted)]"></i>
+                    </button>
+                    <div class="${isOpen ? 'block' : 'hidden'} p-5 border-t border-[var(--border-soft)] bg-[var(--bg-subtle)]/25">
+                        ${royalTreeHtml}
+                        ${commonersHtml}
+                    </div>
+                `;
+
+                card.querySelector('button').addEventListener('click', () => {
+                    expandedKingdoms[kName] = !expandedKingdoms[kName];
+                    renderPopulation();
+                });
+
+                listEl.appendChild(card);
+            });
+        }
+
+        /* ========================================================= */
+        /* TAB 4 & 5: POHON SEJARAH & ALUR NOVEL                      */
+        /* ========================================================= */
+        function renderHistory() {
+            const book = getActiveBook();
+            const container = document.getElementById('history-tree-container');
+            if (!book || !container) return;
+
+            const events = Array.isArray(book.history) ? book.history : [];
+            if (events.length === 0) {
+                container.innerHTML = `<div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-8 text-center text-xs sm:text-sm text-[var(--text-muted)]">Belum ada peristiwa sejarah.</div>`;
+                return;
+            }
+
+            const eras = {};
+            events.forEach((ev) => {
+                const era = (ev.era || 'Era Umum').trim();
+                if (!eras[era]) eras[era] = [];
+                eras[era].push(ev);
+            });
+
+            container.innerHTML = Object.keys(eras).map((eraName) => `
+                <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 space-y-3">
+                    <h3 class="font-serif-novel font-bold text-base text-amber-800 dark:text-amber-400">${escapeHtml(eraName)}</h3>
+                    <div class="hoi-tree-branch space-y-2.5 ml-2">
+                        ${eras[eraName].map((ev) => `
+                            <div class="hoi-tree-node rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] p-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-xs sm:text-sm">${escapeHtml(ev.title)}</span>
+                                    <span class="text-[11px] font-mono-code text-[var(--text-muted)]">${escapeHtml(ev.year || '')}</span>
+                                </div>
+                                <p class="text-xs text-[var(--text-muted)] mt-1">${escapeHtml(ev.desc || '')}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderArc() {
+            const book = getActiveBook();
+            const container = document.getElementById('arc-list-container');
+            if (!book || !container) return;
+
+            const arcs = Array.isArray(book.arcs) ? book.arcs : [];
+            if (arcs.length === 0) {
+                container.innerHTML = `<div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-8 text-center text-xs sm:text-sm text-[var(--text-muted)]">Belum ada titik alur.</div>`;
+                return;
+            }
+
+            container.innerHTML = arcs.map((a, idx) => `
+                <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 flex items-start justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400">${idx + 1}. ${escapeHtml(a.stage || 'Babak')}</span>
+                        <h3 class="font-serif-novel font-bold text-base mt-0.5">${escapeHtml(a.title)}</h3>
+                        <p class="text-xs text-[var(--text-muted)] mt-1">${escapeHtml(a.summary || '')}</p>
+                    </div>
+                    <button type="button" data-del-arc="${a.id}" class="p-1.5 rounded-lg hover:bg-red-500/10 text-xs text-red-600"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('[data-del-arc]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    book.arcs = book.arcs.filter((item) => item.id !== btn.dataset.delArc);
+                    saveLibrary();
+                    renderArc();
+                });
+            });
+        }
+
+        /* ========================================================= */
+        /* TAB 6: SIHIR & SKILL (ELEMEN & FISIK)                     */
+        /* ========================================================= */
+        function syncMagicSubtypeOptions(category, selectedSub = '') {
+            const subSel = document.getElementById('magic-sub-input');
+            const lbl = document.getElementById('magic-sub-label');
+            const choices = MAGIC_SUBTYPES[category] || MAGIC_SUBTYPES.Elemen;
+            if (lbl) lbl.textContent = category === 'Fisik' ? 'Jenis Fisik' : 'Jenis Elemen';
+            subSel.innerHTML = choices.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            if (selectedSub && choices.includes(selectedSub)) {
+                subSel.value = selectedSub;
+            }
+        }
+
+        function openMagicModal(mag = null) {
+            document.getElementById('magic-modal-heading').textContent = mag ? 'Edit Sihir / Skill' : 'Tambah Sihir / Skill';
+            document.getElementById('magic-edit-id').value = mag ? mag.id : '';
+            document.getElementById('magic-name-input').value = mag ? (mag.name || '') : '';
+            const cat = mag ? (mag.category || 'Elemen') : 'Elemen';
+            document.getElementById('magic-category-input').value = cat;
+            syncMagicSubtypeOptions(cat, mag ? mag.subType : '');
+            document.getElementById('magic-desc-input').value = mag ? (mag.desc || '') : '';
+            openModal('magic-modal');
+        }
+
+        function renderMagic() {
+            const book = getActiveBook();
+            const grid = document.getElementById('magic-grid');
+            if (!book || !grid) return;
+
+            const catFilter = document.getElementById('magic-cat-filter').value;
+            const query = (document.getElementById('magic-search-input').value || '').trim().toLowerCase();
+
+            const items = (book.magic || []).filter((m) => {
+                if (catFilter !== 'ALL' && m.category !== catFilter) return false;
+                if (query) {
+                    const hay = `${m.name || ''} ${m.category || ''} ${m.subType || ''} ${m.desc || ''}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            grid.innerHTML = '';
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-8 text-center text-xs sm:text-sm text-[var(--text-muted)]">Belum ada sihir atau skill.</div>`;
+                return;
+            }
+
+            items.forEach((m) => {
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 space-y-2 shadow-sm';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-800/15 text-amber-800 dark:text-amber-300">${escapeHtml(m.category)} &bull; ${escapeHtml(m.subType || '')}</span>
+                            <h3 class="font-serif-novel font-bold text-base mt-1.5">${escapeHtml(m.name)}</h3>
+                        </div>
+                        <div class="flex gap-1">
+                            <button type="button" data-edit-mag="${m.id}" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-xs text-[var(--text-muted)]"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" data-del-mag="${m.id}" class="p-1.5 rounded-lg hover:bg-red-500/10 text-xs text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-[var(--text-muted)] leading-relaxed">${escapeHtml(m.desc || '')}</p>
+                `;
+                card.querySelector('[data-edit-mag]').addEventListener('click', () => openMagicModal(m));
+                card.querySelector('[data-del-mag]').addEventListener('click', () => {
+                    book.magic = book.magic.filter((item) => item.id !== m.id);
+                    saveLibrary();
+                    renderMagic();
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        /* ========================================================= */
+        /* TAB 7 & 8: SENJATA & ITEM (RATE F - SSS+)                 */
+        /* ========================================================= */
+        function openWeaponModal(wpn = null) {
+            document.getElementById('weapon-modal-heading').textContent = wpn ? 'Edit Senjata' : 'Tambah Senjata';
+            document.getElementById('weapon-edit-id').value = wpn ? wpn.id : '';
+            document.getElementById('weapon-name-input').value = wpn ? (wpn.name || '') : '';
+            document.getElementById('weapon-type-input').value = wpn ? (wpn.type || '') : '';
+            document.getElementById('weapon-cat-input').value = wpn ? (wpn.category || '') : '';
+            document.getElementById('weapon-rate-input').value = wpn ? (wpn.rate || 'C') : 'C';
+            document.getElementById('weapon-passive-input').value = wpn ? (wpn.passive || '') : '';
+            openModal('weapon-modal');
+        }
+
+        function renderWeapons() {
+            const book = getActiveBook();
+            const grid = document.getElementById('weapons-grid');
+            if (!book || !grid) return;
+
+            const rateFilter = document.getElementById('weapon-rate-filter').value;
+            const query = (document.getElementById('weapon-search-input').value || '').trim().toLowerCase();
+
+            const list = (book.weapons || []).filter((w) => {
+                if (rateFilter !== 'ALL' && w.rate !== rateFilter) return false;
+                if (query) {
+                    const hay = `${w.name || ''} ${w.type || ''} ${w.category || ''} ${w.rate || ''} ${w.passive || ''}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            grid.innerHTML = '';
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-8 text-center text-xs sm:text-sm text-[var(--text-muted)]">Belum ada data senjata.</div>`;
+                return;
+            }
+
+            list.forEach((w) => {
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 space-y-2 shadow-sm';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="font-mono-code text-xs font-bold px-2 py-0.5 rounded bg-amber-800 text-white">Rate ${escapeHtml(w.rate || 'F')}</span>
+                            <h3 class="font-serif-novel font-bold text-base mt-1.5">${escapeHtml(w.name)}</h3>
+                            <p class="text-xs text-[var(--text-muted)]">${escapeHtml(w.type || 'Senjata')} &bull; ${escapeHtml(w.category || 'Umum')}</p>
+                        </div>
+                        <div class="flex gap-1">
+                            <button type="button" data-edit-wpn="${w.id}" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-xs text-[var(--text-muted)]"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" data-del-wpn="${w.id}" class="p-1.5 rounded-lg hover:bg-red-500/10 text-xs text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-xs bg-[var(--bg-subtle)]/70 rounded-xl p-2.5"><strong class="font-semibold">Pasif Item:</strong> ${escapeHtml(w.passive || '-')}</p>
+                `;
+                card.querySelector('[data-edit-wpn]').addEventListener('click', () => openWeaponModal(w));
+                card.querySelector('[data-del-wpn]').addEventListener('click', () => {
+                    book.weapons = book.weapons.filter((item) => item.id !== w.id);
+                    saveLibrary();
+                    renderWeapons();
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        function openItemModal(itm = null) {
+            document.getElementById('item-modal-heading').textContent = itm ? 'Edit Item' : 'Tambah Item';
+            document.getElementById('item-edit-id').value = itm ? itm.id : '';
+            document.getElementById('item-name-input').value = itm ? (itm.name || '') : '';
+            document.getElementById('item-type-input').value = itm ? (itm.type || '') : '';
+            document.getElementById('item-cat-input').value = itm ? (itm.category || '') : '';
+            document.getElementById('item-rate-input').value = itm ? (itm.rate || 'C') : 'C';
+            document.getElementById('item-passive-input').value = itm ? (itm.passive || '') : '';
+            openModal('item-modal');
+        }
+
+        function renderItems() {
+            const book = getActiveBook();
+            const grid = document.getElementById('items-grid');
+            if (!book || !grid) return;
+
+            const rateFilter = document.getElementById('item-rate-filter').value;
+            const query = (document.getElementById('item-search-input').value || '').trim().toLowerCase();
+
+            const list = (book.items || []).filter((it) => {
+                if (rateFilter !== 'ALL' && it.rate !== rateFilter) return false;
+                if (query) {
+                    const hay = `${it.name || ''} ${it.type || ''} ${it.category || ''} ${it.rate || ''} ${it.passive || ''}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            grid.innerHTML = '';
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-8 text-center text-xs sm:text-sm text-[var(--text-muted)]">Belum ada data item.</div>`;
+                return;
+            }
+
+            list.forEach((it) => {
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 space-y-2 shadow-sm';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="font-mono-code text-xs font-bold px-2 py-0.5 rounded bg-amber-800 text-white">Rate ${escapeHtml(it.rate || 'F')}</span>
+                            <h3 class="font-serif-novel font-bold text-base mt-1.5">${escapeHtml(it.name)}</h3>
+                            <p class="text-xs text-[var(--text-muted)]">${escapeHtml(it.type || 'Item')} &bull; ${escapeHtml(it.category || 'Umum')}</p>
+                        </div>
+                        <div class="flex gap-1">
+                            <button type="button" data-edit-itm="${it.id}" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-xs text-[var(--text-muted)]"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" data-del-itm="${it.id}" class="p-1.5 rounded-lg hover:bg-red-500/10 text-xs text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-xs bg-[var(--bg-subtle)]/70 rounded-xl p-2.5"><strong class="font-semibold">Pasif Item:</strong> ${escapeHtml(it.passive || '-')}</p>
+                `;
+                card.querySelector('[data-edit-itm]').addEventListener('click', () => openItemModal(it));
+                card.querySelector('[data-del-itm]').addEventListener('click', () => {
+                    book.items = book.items.filter((item) => item.id !== it.id);
+                    saveLibrary();
+                    renderItems();
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        /* ========================================================= */
+        /* TAB 9: ATLAS NOVEL                                        */
+        /* ========================================================= */
+        function renderAtlas() {
+            const book = getActiveBook();
+            const pinsLayer = document.getElementById('atlas-pins-layer');
+            const listEl = document.getElementById('atlas-pins-list');
+            if (!book || !pinsLayer || !listEl) return;
+
+            if (!book.atlas || !Array.isArray(book.atlas.pins)) {
+                book.atlas = { pins: [] };
+            }
+
+            pinsLayer.innerHTML = '';
+            listEl.innerHTML = '';
+
+            if (book.atlas.pins.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-[var(--text-muted)]">Klik pada area peta untuk menambahkan titik lokasi.</p>`;
+            }
+
+            book.atlas.pins.forEach((pin, idx) => {
+                const marker = document.createElement('div');
+                marker.className = 'absolute -translate-x-1/2 -translate-y-full flex flex-col items-center pointer-events-none';
+                marker.style.left = `${pin.x}%`;
+                marker.style.top = `${pin.y}%`;
+                marker.innerHTML = `
+                    <span class="px-2 py-0.5 rounded bg-black/75 text-white text-[10px] font-semibold whitespace-nowrap mb-0.5">${escapeHtml(pin.name)}</span>
+                    <i class="fa-solid fa-location-dot text-amber-400 text-xl drop-shadow"></i>
+                `;
+                pinsLayer.appendChild(marker);
+
+                const row = document.createElement('div');
+                row.className = 'rounded-xl border border-[var(--border-soft)] bg-[var(--bg-main)] p-2.5 flex items-center justify-between gap-2';
+                row.innerHTML = `
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold truncate">${idx + 1}. ${escapeHtml(pin.name)}</p>
+                        <p class="text-[11px] text-[var(--text-muted)] truncate">${escapeHtml(pin.note || `Koordinat (${pin.x}%, ${pin.y}%)`)}</p>
+                    </div>
+                    <button type="button" data-del-pin="${pin.id}" class="text-xs text-red-600 p-1"><i class="fa-solid fa-trash"></i></button>
+                `;
+                row.querySelector('[data-del-pin]').addEventListener('click', () => {
+                    book.atlas.pins = book.atlas.pins.filter((p) => p.id !== pin.id);
+                    saveLibrary();
+                    renderAtlas();
+                });
+                listEl.appendChild(row);
+            });
+        }
+
+        /* ========================================================= */
+        /* TAB 10: HUKUM DUNIA FANTASI (PER KERAJAAN SAAT DIKLIK)    */
+        /* ========================================================= */
+        function getLawStatusBadgeClass(status) {
+            switch (status) {
+                case 'Berlaku Ketat':
+                    return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+                case 'Dekrit Darurat':
+                    return 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30';
+                case 'Hukum Kuno / Terlupakan':
+                    return 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30';
+                case 'Dicabut / Dilanggar':
+                    return 'bg-stone-500/15 text-stone-700 dark:text-stone-300 border-stone-500/30';
+                default:
+                    return 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30';
+            }
+        }
+
+        function renderLawsTab() {
+            const book = getActiveBook();
+            const listEl = document.getElementById('laws-kingdoms-list');
+            if (!book || !listEl) return;
+            if (!Array.isArray(book.laws)) book.laws = [];
+
+            const catFilter = document.getElementById('law-category-filter').value;
+            const statusFilter = document.getElementById('law-status-filter').value;
+            const query = (document.getElementById('law-search-input').value || '').trim().toLowerCase();
+
+            const knownKingdoms = new Set();
+            book.laws.forEach((law) => {
+                knownKingdoms.add((law.kingdom || '').trim() || 'Tanpa Kerajaan');
+            });
+            (book.characters || []).forEach((ch) => {
+                if ((ch.kingdom || '').trim()) {
+                    knownKingdoms.add(ch.kingdom.trim());
+                }
+            });
+
+            const filteredLaws = book.laws.filter((law) => {
+                if (catFilter !== 'ALL' && law.category !== catFilter) return false;
+                if (statusFilter !== 'ALL' && law.status !== statusFilter) return false;
+                if (query) {
+                    const hay = `${law.kingdom || ''} ${law.code || ''} ${law.name || ''} ${law.category || ''} ${law.jurisdiction || ''} ${law.rule || ''} ${law.penalty || ''} ${law.status || ''}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            const grouped = {};
+            filteredLaws.forEach((law) => {
+                const kName = (law.kingdom || '').trim() || 'Tanpa Kerajaan';
+                if (!grouped[kName]) grouped[kName] = [];
+                grouped[kName].push(law);
+            });
+
+            if (catFilter === 'ALL' && statusFilter === 'ALL' && !query) {
+                knownKingdoms.forEach((kName) => {
+                    if (!grouped[kName]) grouped[kName] = [];
+                });
+            }
+
+            const kingdomNames = Object.keys(grouped);
+            if (kingdomNames.length === 0) {
+                listEl.innerHTML = `
+                    <div class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-10 text-center text-xs sm:text-sm text-[var(--text-muted)]">
+                        Belum ada kerajaan atau hukum yang cocok dengan filter. Klik <strong>+ Tambah Hukum</strong> untuk menambahkan hukum pada kerajaan.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            kingdomNames.forEach((kName) => {
+                const lawsInKingdom = grouped[kName];
+                const isExpanded = Boolean(expandedLawKingdoms[kName]);
+
+                const rowsHtml = lawsInKingdom.length > 0
+                    ? lawsInKingdom.map((law) => {
+                        const badgeCls = getLawStatusBadgeClass(law.status);
+                        return `
+                            <tr class="hover:bg-[var(--bg-subtle)]/40 align-top transition">
+                                <td class="py-3.5 px-4 font-mono-code text-xs font-bold whitespace-nowrap text-amber-800 dark:text-amber-400">
+                                    ${escapeHtml(law.code || '-')}
+                                </td>
+                                <td class="py-3.5 px-4 font-serif-novel font-bold text-sm min-w-[170px]">
+                                    ${escapeHtml(law.name)}
+                                </td>
+                                <td class="py-3.5 px-4 whitespace-nowrap">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[var(--bg-subtle)]">
+                                        ${escapeHtml(law.category || 'Hukum Fantasi')}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-4 text-xs text-[var(--text-muted)] min-w-[140px]">
+                                    ${escapeHtml(law.jurisdiction || kName)}
+                                </td>
+                                <td class="py-3.5 px-4 text-xs leading-relaxed min-w-[220px] max-w-md">
+                                    ${escapeHtml(law.rule || '')}
+                                </td>
+                                <td class="py-3.5 px-4 text-xs text-[var(--text-muted)] leading-relaxed min-w-[170px]">
+                                    ${escapeHtml(law.penalty || '-')}
+                                </td>
+                                <td class="py-3.5 px-4 whitespace-nowrap">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">
+                                        ${escapeHtml(law.status || 'Berlaku Ketat')}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                    <button type="button" data-edit-law="${law.id}" title="Edit Hukum" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-xs text-[var(--text-muted)]">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button type="button" data-del-law="${law.id}" title="Hapus Hukum" class="p-1.5 rounded-lg hover:bg-red-500/10 text-xs text-red-600">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('')
+                    : `
+                        <tr>
+                            <td colspan="8" class="py-8 px-4 text-center text-xs text-[var(--text-muted)]">
+                                Belum ada hukum tercatat untuk <strong>${escapeHtml(kName)}</strong>.
+                            </td>
+                        </tr>
+                    `;
+
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] overflow-hidden shadow-sm';
+                card.innerHTML = `
+                    <div class="w-full px-5 py-4 flex items-center justify-between gap-3 hover:bg-[var(--bg-subtle)]/50 transition">
+                        <button type="button" data-toggle-law-kingdom class="flex-1 flex items-center gap-3 text-left">
+                            <div class="w-9 h-9 rounded-xl bg-amber-800/15 text-amber-800 dark:text-amber-300 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-crown"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-serif-novel text-base sm:text-lg font-bold">${escapeHtml(kName)}</h3>
+                                <p class="text-xs text-[var(--text-muted)]">${lawsInKingdom.length} Hukum Terdaftar &bull; Klik kerajaan untuk ${isExpanded ? 'menyembunyikan' : 'memunculkan'} hukum</p>
+                            </div>
+                        </button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" data-add-law-for="${escapeHtml(kName)}" class="px-3 py-1.5 rounded-lg border border-[var(--border-soft)] bg-[var(--bg-subtle)] hover:bg-amber-800 hover:text-white text-xs font-semibold transition">
+                                + Hukum
+                            </button>
+                            <button type="button" data-toggle-law-kingdom-chevron class="p-2 text-xs text-[var(--text-muted)]">
+                                <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'}"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="${isExpanded ? 'block' : 'hidden'} border-t border-[var(--border-soft)] overflow-x-auto bg-[var(--bg-subtle)]/20">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="border-b border-[var(--border-soft)] bg-[var(--bg-subtle)]/70 text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                                    <th class="py-3 px-4 font-bold">Pasal / Kode</th>
+                                    <th class="py-3 px-4 font-bold">Nama Hukum Fantasi</th>
+                                    <th class="py-3 px-4 font-bold">Kategori</th>
+                                    <th class="py-3 px-4 font-bold">Wilayah Berlaku</th>
+                                    <th class="py-3 px-4 font-bold">Isi Aturan &amp; Larangan</th>
+                                    <th class="py-3 px-4 font-bold">Sanksi / Konsekuensi</th>
+                                    <th class="py-3 px-4 font-bold">Status</th>
+                                    <th class="py-3 px-4 font-bold text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[var(--border-soft)] bg-[var(--bg-card)]">
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+                const toggleKingdom = () => {
+                    expandedLawKingdoms[kName] = !expandedLawKingdoms[kName];
+                    renderLawsTab();
+                };
+
+                card.querySelector('[data-toggle-law-kingdom]').addEventListener('click', toggleKingdom);
+                card.querySelector('[data-toggle-law-kingdom-chevron]').addEventListener('click', toggleKingdom);
+
+                card.querySelector('[data-add-law-for]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openLawModal(null, kName);
+                });
+
+                card.querySelectorAll('[data-edit-law]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const targetLaw = book.laws.find((l) => l.id === btn.dataset.editLaw);
+                        if (targetLaw) openLawModal(targetLaw);
+                    });
+                });
+
+                card.querySelectorAll('[data-del-law]').forEach((btn) => {
+                    btn.addEventListener('click', async () => {
+                        const targetLaw = book.laws.find((l) => l.id === btn.dataset.delLaw);
+                        if (!targetLaw) return;
+                        const ok = await openDialog({
+                            title: 'Hapus Hukum?',
+                            message: `Hapus hukum "${targetLaw.name}" dari kerajaan ${kName}?`,
+                            confirmText: 'Hapus'
+                        });
+                        if (!ok) return;
+                        book.laws = book.laws.filter((item) => item.id !== targetLaw.id);
+                        saveLibrary();
+                        renderLawsTab();
+                        showToast('Hukum dihapus.');
+                    });
+                });
+
+                listEl.appendChild(card);
+            });
+        }
+
+        function openLawModal(law = null, defaultKingdom = '') {
+            document.getElementById('law-modal-heading').textContent = law ? 'Edit Hukum Dunia Fantasi' : 'Catat Hukum Dunia Fantasi';
+            document.getElementById('law-edit-id').value = law ? law.id : '';
+            document.getElementById('law-kingdom-input').value = law ? (law.kingdom || '') : (defaultKingdom || '');
+            document.getElementById('law-code-input').value = law ? (law.code || '') : '';
+            document.getElementById('law-name-input').value = law ? (law.name || '') : '';
+            document.getElementById('law-category-input').value = law ? (law.category || 'Hukum Sihir & Mana') : 'Hukum Sihir & Mana';
+            document.getElementById('law-jurisdiction-input').value = law ? (law.jurisdiction || '') : '';
+            document.getElementById('law-status-input').value = law ? (law.status || 'Berlaku Ketat') : 'Berlaku Ketat';
+            document.getElementById('law-rule-input').value = law ? (law.rule || '') : '';
+            document.getElementById('law-penalty-input').value = law ? (law.penalty || '') : '';
+            openModal('law-modal');
+        }
+
+        /* ========================================================= */
+        /* EVENT LISTENERS                                           */
+        /* ========================================================= */
+        function attachEvents() {
+            const toggleTheme = () => setTheme(!document.documentElement.classList.contains('dark'));
+            document.getElementById('theme-toggle-lib').addEventListener('click', toggleTheme);
+            document.getElementById('theme-toggle-ws').addEventListener('click', toggleTheme);
+
+            document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+            });
+
+            document.getElementById('confirm-dialog-cancel').addEventListener('click', () => {
+                closeModal('confirm-dialog');
+                if (confirmResolver) confirmResolver(false);
+                confirmResolver = null;
+            });
+
+            document.getElementById('confirm-dialog-ok').addEventListener('click', () => {
+                closeModal('confirm-dialog');
+                if (confirmResolver) confirmResolver(true);
+                confirmResolver = null;
+            });
+
+            // Novel baru
+            document.getElementById('open-new-book-btn').addEventListener('click', () => {
+                document.getElementById('new-book-form').reset();
+                openModal('new-book-modal');
+            });
+
+            // Import buku dari file .json
+            const importFileInput = document.getElementById('import-book-file-input');
+            document.getElementById('import-book-btn').addEventListener('click', () => {
+                if (importFileInput) importFileInput.click();
+            });
+            importFileInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const parsed = JSON.parse(String(ev.target.result || ''));
+                        const importedBook = parsed && parsed.book ? parsed.book : parsed;
+                        if (!importedBook || !importedBook.title || !Array.isArray(importedBook.chapters)) {
+                            showToast('Format file buku tidak valid.');
+                            return;
+                        }
+                        importedBook.id = uid('book');
+                        libraryData.books.unshift(importedBook);
+                        saveLibrary();
+                        renderBookshelf();
+                        showToast(`"${importedBook.title}" berhasil diimpor.`);
+                    } catch (err) {
+                        console.warn('Gagal membaca file import:', err);
+                        showToast('Gagal membaca file JSON buku.');
+                    } finally {
+                        importFileInput.value = '';
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            document.getElementById('new-book-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('new-book-title').value.trim();
+                if (!title) return;
+                const colors = ['#92400e', '#1e3a8a', '#065f46', '#701a75', '#7c2d12'];
+                const newBook = {
+                    id: uid('book'),
+                    title,
+                    author: document.getElementById('new-book-author').value.trim() || 'Penulis',
+                    synopsis: document.getElementById('new-book-synopsis').value.trim(),
+                    accentColor: colors[libraryData.books.length % colors.length],
+                    storyYear: 100,
+                    chapters: [{ id: uid('ch'), title: 'Bab 1', content: '' }],
+                    characters: [],
+                    history: [],
+                    arcs: [],
+                    magic: [],
+                    weapons: [],
+                    items: [],
+                    laws: [],
+                    atlas: { pins: [] }
+                };
+                libraryData.books.unshift(newBook);
+                saveLibrary();
+                closeModal('new-book-modal');
+                renderBookshelf();
+                showToast('Novel baru ditambahkan ke rak.');
+            });
+
+            // Sidebar & navigasi tab
+            document.getElementById('sidebar-close-btn').addEventListener('click', () => setSidebarVisible(false));
+            document.getElementById('sidebar-open-btn').addEventListener('click', () => {
+                const sb = document.getElementById('workspace-sidebar');
+                setSidebarVisible(sb.classList.contains('hidden'));
+            });
+
+            document.querySelectorAll('.ws-nav-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    switchTab(btn.dataset.tabBtn);
+                    renderAllWorkspaceTabs();
+                });
+            });
+
+            document.getElementById('back-to-library-btn').addEventListener('click', () => {
+                libraryData.activeBookId = null;
+                saveLibrary();
+                document.getElementById('workspace-view').classList.add('hidden');
+                document.getElementById('library-view').classList.remove('hidden');
+                renderBookshelf();
+            });
+
+            // Tab 1: Isi Novel
+            document.getElementById('add-chapter-btn').addEventListener('click', () => {
+                const book = getActiveBook();
+                if (!book) return;
+                const newCh = { id: uid('ch'), title: `Bab ${book.chapters.length + 1}`, content: '' };
+                book.chapters.push(newCh);
+                activeChapterId = newCh.id;
+                saveLibrary();
+                renderManuscript();
+            });
+
+            document.getElementById('chapter-title-input').addEventListener('input', (e) => {
+                const book = getActiveBook();
+                const ch = book && book.chapters.find((c) => c.id === activeChapterId);
+                if (!ch) return;
+                ch.title = e.target.value;
+                saveLibrary();
+                renderManuscript();
+            });
+
+            document.getElementById('chapter-content-input').addEventListener('input', (e) => {
+                const book = getActiveBook();
+                const ch = book && book.chapters.find((c) => c.id === activeChapterId);
+                if (!ch) return;
+                ch.content = e.target.value;
+                updateWordCount(ch.content);
+                saveLibrary();
+            });
+
+            document.getElementById('delete-chapter-btn').addEventListener('click', async () => {
+                const book = getActiveBook();
+                if (!book || book.chapters.length <= 1) {
+                    showToast('Minimal harus ada 1 bab.');
+                    return;
+                }
+                const ok = await openDialog({ title: 'Hapus Bab?', message: 'Hapus bab yang sedang dibuka?', confirmText: 'Hapus' });
+                if (!ok) return;
+                book.chapters = book.chapters.filter((c) => c.id !== activeChapterId);
+                activeChapterId = book.chapters[0].id;
+                saveLibrary();
+                renderManuscript();
+            });
+
+            // Tab 2 & 3: Karakter & Kependudukan
+            document.getElementById('open-char-modal-btn').addEventListener('click', () => openCharModal(null));
+            document.getElementById('story-year-slider').addEventListener('input', () => {
+                renderCharacters();
+                saveLibrary();
+            });
+            document.getElementById('show-future-chars').addEventListener('change', renderCharacters);
+            document.getElementById('char-search-input').addEventListener('input', renderCharacters);
+            document.querySelectorAll('.char-role-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    charRoleFilter = btn.dataset.roleFilter;
+                    document.querySelectorAll('.char-role-btn').forEach((b) => {
+                        const sel = b.dataset.roleFilter === charRoleFilter;
+                        b.className = `char-role-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${sel ? 'bg-amber-800 text-white' : 'bg-[var(--bg-subtle)]'}`;
+                    });
+                    renderCharacters();
+                });
+            });
+
+            document.getElementById('char-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const book = getActiveBook();
+                if (!book) return;
+                if (!Array.isArray(book.characters)) book.characters = [];
+
+                const editId = document.getElementById('char-edit-id').value;
+                const rawDeathYear = document.getElementById('char-death-year-input').value.trim();
+                const item = {
+                    id: editId || uid('char'),
+                    name: document.getElementById('char-name-input').value.trim(),
+                    role: document.getElementById('char-role-input').value,
+                    birthYear: Number(document.getElementById('char-birth-input').value || 0),
+                    appearYear: Number(document.getElementById('char-appear-input').value || 0),
+                    kingdom: document.getElementById('char-kingdom-input').value.trim(),
+                    deathYear: rawDeathYear === '' ? null : Number(rawDeathYear),
+                    deathCause: document.getElementById('char-death-cause-input').value.trim(),
+                    socialStatus: document.getElementById('char-social-input').value,
+                    royalRole: document.getElementById('char-royal-role-input').value,
+                    parentName: document.getElementById('char-parent-input').value.trim(),
+                    bio: document.getElementById('char-bio-input').value.trim()
+                };
+
+                if (!item.name) return;
+                if (editId) {
+                    const idx = book.characters.findIndex((c) => c.id === editId);
+                    if (idx !== -1) book.characters[idx] = item;
+                } else {
+                    book.characters.push(item);
+                }
+
+                saveLibrary();
+                closeModal('char-modal');
+                renderCharacters();
+                renderPopulation();
+                showToast('Karakter tersimpan.');
+            });
+
+            document.getElementById('pop-social-filter').addEventListener('change', renderPopulation);
+
+            // Tab 4: Sejarah
+            document.getElementById('open-history-modal-btn').addEventListener('click', () => {
+                document.getElementById('history-form').reset();
+                openModal('history-modal');
+            });
+            document.getElementById('history-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const book = getActiveBook();
+                if (!book) return;
+                if (!Array.isArray(book.history)) book.history = [];
+                book.history.push({
+                    id: uid('hist'),
+                    era: document.getElementById('history-era-input').value.trim(),
+                    year: document.getElementById('history-year-input').value.trim(),
+                    title: document.getElementById('history-title-input').value.trim(),
+                    desc: document.getElementById('history-desc-input').value.trim()
+                });
+                saveLibrary();
+                closeModal('history-modal');
+                renderHistory();
+            });
+
+            // Tab 5: Alur
+            document.getElementById('open-arc-modal-btn').addEventListener('click', () => {
+                document.getElementById('arc-form').reset();
+                openModal('arc-modal');
+            });
+            document.getElementById('arc-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const book = getActiveBook();
+                if (!book) return;
+                if (!Array.isArray(book.arcs)) book.arcs = [];
+                book.arcs.push({
+                    id: uid('arc'),
+                    stage: document.getElementById('arc-stage-input').value.trim(),
+                    title: document.getElementById('arc-title-input').value.trim(),
+                    summary: document.getElementById('arc-summary-input').value.trim()
+                });
+                saveLibrary();
+                closeModal('arc-modal');
+                renderArc();
+            });
+
+            // Tab 6: Sihir & Skill
+            document.getElementById('open-magic-modal-btn').addEventListener('click', () => openMagicModal(null));
+            document.getElementById('magic-category-input').addEventListener('change', (e) => {
+                syncMagicSubtypeOptions(e.target.value);
+            });
+            document.getElementById('magic-cat-filter').addEventListener('change', renderMagic);
+            document.getElementById('magic-search-input').addEventListener('input', renderMagic);
+
+            document.getElementById('magic-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const book = getActiveBook();
+                if (!book) return;
+                if (!Array.isArray(book.magic)) book.magic = [];
+                const editId = document.getElementById('magic-edit-id').value;
+                const entry = {
+                    id: editId || uid('mag'),
+                    name: document.getElementById('magic-name-input').value.trim(),
+                    category: document.getElementById('magic-category-input').value,
+                    subType: document.getElementById('magic-sub-input').value,
+                    desc: document.getElementById('magic-desc-input').value.trim()
+                };
+                if (!entry.name) return;
+                if (editId) {
+                    const idx = book.magic.findIndex((m) => m.id === editId);
+                    if (idx !== -1) book.magic[idx] = entry;
+                } else {
+                    book.magic.push(entry);
+                }
+                saveLibrary();
+                closeModal('magic-modal');
+                renderMagic();
+            });
+
+            // Tab 7: Senjata
+            document.getElementById('open-weapon-modal-btn').addEventListener('click', () => openWeaponModal(null));
+            document.getElementById('weapon-rate-filter').addEventListener('change', renderWeapons);
+            document.getElementById('weapon-search-input').addEventListener('input', renderWeapons);
+
+            document.getElementById('weapon-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const book = getActiveBook();
+                if (!book) return;
+                if (!Array.isArray(book.weapons)) book.weapons = [];
+                const editId = document.getElementById('weapon-edit-id').value;
+                const entry = {
+                    id: editId || uid('wpn'),
+                    name: document.getElementById('weapon-name-input').value.trim(),
+                    type: document.getElementById('weapon-type-input').value.trim(),
+                    category: document.getElementById('weapon-cat-input').value.trim(),
+                    rate: document.getElementById('weapon-rate-input').value,
+                    passive: document.getElementById('weapon-passive-input').value.trim()
+                };
+                if (!entry.name) return;
+                if (editId) {
+                    const idx = book.weapons.findIndex((w) => w.id === editId);
+                    if (idx !== -1) book.weapons[idx] = entry;
+                } else {
+                    book.weapons.push(entry);
+                }
+                saveLibrary();
+                closeModal('weapon-modal');
+                renderWeapons();
+            });
+
+            // Tab 8: Item
+            document.getElementById('open-item-modal-btn').addEventListener('click', () => openItemModal(null));
+            document.getElementById('item-rate-filter').addEventListener('change', renderItems);
+            document.getElementById('item-search-input').addEventListener('input', renderItems);
+
+            document.getElementById('item-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const book = getActiveBook();
+                if (!book) return;
+                if (!Array.isArray(book.items)) book.items = [];
+                const editId = document.getElementById('item-edit-id').value;
+                const entry = {
+                    id: editId || uid('itm'),
+                    name: document.getElementById('item-name-input').value.trim(),
+                    type: document.getElementById('item-type-input').value.trim(),
+                    category: document.getElementById('item-cat-input').value.trim(),
+                    rate: document.getElementById('item-rate-input').value,
+                    passive: document.getElementById('item-passive-input').value.trim()
+                };
+                if (!entry.name) return;
+                if (editId) {
+                    const idx = book.items.findIndex((i) => i.id === editId);
+                    if (idx !== -1) book.items[idx] = entry;
+                } else {
+                    book.items.push(entry);
+                }
+                saveLibrary();
+                closeModal('item-modal');
+                renderItems();
+            });
+
+            // Tab 9: Atlas
+            document.getElementById('atlas-map-canvas').addEventListener('click', (e) => {
+                const book = getActiveBook();
+                if (!book) return;
+                if (!book.atlas) book.atlas = { pins: [] };
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+                const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+                const idx = book.atlas.pins.length + 1;
+                book.atlas.pins.push({
+                    id: uid('pin'),
+                    x: Math.max(4, Math.min(96, x)),
+                    y: Math.max(8, Math.min(96, y)),
+                    name: `Wilayah #${idx}`,
+                    note: `Titik (${x}%, ${y}%)`
+                });
+                saveLibrary();
+                renderAtlas();
+            });
+
+            document.getElementById('clear-atlas-pins-btn').addEventListener('click', () => {
+                const book = getActiveBook();
+                if (!book || !book.atlas) return;
+                book.atlas.pins = [];
+                saveLibrary();
+                renderAtlas();
+            });
+
+            // Tab 10: Hukum Dunia Fantasi
+            document.getElementById('open-law-modal-btn').addEventListener('click', () => openLawModal(null));
+            document.getElementById('law-category-filter').addEventListener('change', renderLawsTab);
+            document.getElementById('law-status-filter').addEventListener('change', renderLawsTab);
+            document.getElementById('law-search-input').addEventListener('input', renderLawsTab);
+
+            document.getElementById('law-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const book = getActiveBook();
+                if (!book) return;
+                if (!Array.isArray(book.laws)) book.laws = [];
+
+                const editId = document.getElementById('law-edit-id').value;
+                const kingdomName = document.getElementById('law-kingdom-input').value.trim() || 'Tanpa Kerajaan';
+                const data = {
+                    id: editId || uid('law'),
+                    kingdom: kingdomName,
+                    code: document.getElementById('law-code-input').value.trim(),
+                    name: document.getElementById('law-name-input').value.trim(),
+                    category: document.getElementById('law-category-input').value,
+                    jurisdiction: document.getElementById('law-jurisdiction-input').value.trim(),
+                    status: document.getElementById('law-status-input').value,
+                    rule: document.getElementById('law-rule-input').value.trim(),
+                    penalty: document.getElementById('law-penalty-input').value.trim()
+                };
+
+                if (!data.name || !data.rule) return;
+
+                if (editId) {
+                    const idx = book.laws.findIndex((l) => l.id === editId);
+                    if (idx !== -1) book.laws[idx] = data;
+                } else {
+                    book.laws.push(data);
+                }
+
+                expandedLawKingdoms[kingdomName] = true;
+                saveLibrary();
+                closeModal('law-modal');
+                renderLawsTab();
+                showToast(`Hukum untuk ${kingdomName} tersimpan.`);
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadLibrary();
+            attachEvents();
+            renderBookshelf();
+        });
+    </script>
+</body>
+</html>
